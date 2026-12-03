@@ -1,0 +1,28 @@
+spring:
+  docker:
+    compose:
+      enabled: true
+      lifecycle-management: start-only   # keep containers running across app restarts
+
+management:
+  endpoint:
+    health:
+      show-details: always
+  tracing:
+    sampling:
+      probability: 1.0
+
+logging:
+  level:
+    com.example.reactivecommerce: DEBUG
+
+simulator:
+  enabled: true
+  port: 8089
+
+shipping:
+  carriers: fastship,parcelco,slowpost,brokenpost   # includes the simulator's faulty carriers
+
+auth:
+  jwt:
+    generate-ephemeral-key: true   # throw-away key pair; tokens die with the process

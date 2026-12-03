@@ -1,0 +1,15 @@
+logging:
+  structured:
+    format:
+      console: ecs        # JSON logs: includes traceId, spanId and MDC (correlationId)
+
+springdoc:              # do not publish the API surface in production
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+management:
+  tracing:
+    sampling:
+      probability: ${TRACING_SAMPLING_PROBABILITY:0.1}

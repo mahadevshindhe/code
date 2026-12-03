@@ -1,0 +1,7 @@
+# Keep the build context small and secret-free
+target/
+.env
+.idea/
+.vscode/
+*.iml
+docs/

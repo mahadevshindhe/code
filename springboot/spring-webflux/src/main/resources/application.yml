@@ -1,0 +1,133 @@
+# Base configuration shared by all environments.
+# Connection details are not set here. They come from:
+#   dev  -> Spring Boot docker-compose support (compose.yaml)
+#   test -> Testcontainers @ServiceConnection
+#   prod -> environment variables, e.g. SPRING_R2DBC_URL / SPRING_R2DBC_USERNAME / SPRING_R2DBC_PASSWORD,
+#           SPRING_FLYWAY_URL / _USER / _PASSWORD, SPRING_MONGODB_URI, SPRING_DATA_REDIS_URL,
+#           SPRING_KAFKA_BOOTSTRAP_SERVERS
+spring:
+  application:
+    name: reactive-commerce-platform
+  reactor:
+    # Restores ThreadLocals (MDC, tracing) from the Reactor Context on every operator hop
+    context-propagation: auto
+  lifecycle:
+    timeout-per-shutdown-phase: 20s   # graceful shutdown drains in-flight requests
+  docker:
+    compose:
+      enabled: false                  # the dev profile turns it on
+  mongodb:
+    representation:
+      uuid: standard              # driver 5 has no default and refuses to encode UUIDs; standard = BSON subtype 4
+  kafka:
+    # String keys and values (Boot's defaults): the JSON envelope is encoded by MessageCodec
+    producer:
+      acks: all                    # wait for all in-sync replicas: no loss on leader failover
+      properties:
+        enable.idempotence: true   # broker drops producer retries' duplicates
+        delivery.timeout.ms: 15000 # bound how long the outbox relay can wait on one send
+        max.block.ms: 5000         # send() blocks the CALLING thread for metadata/buffer space: keep it short
+        request.timeout.ms: 5000
+        linger.ms: 5
+    consumer:
+      auto-offset-reset: earliest  # a new consumer group starts from the beginning, never skips messages
+      properties:
+        max.poll.records: 50
+    listener:
+      observation-enabled: true    # spans for consume, linked to the producer's span
+    template:
+      observation-enabled: true
+  data:
+    mongodb:
+      # Creates @Indexed/@CompoundIndex indexes at startup. Fine for this reference app; in production prefer
+      # creating indexes in a migration step so a large index build never delays startup.
+      auto-index-creation: true
+  r2dbc:
+    pool:
+      initial-size: 5
+      max-size: 20                    # reactive: a small pool serves many concurrent requests
+      max-acquire-time: 3s            # fail fast instead of queueing forever when the pool is exhausted
+      max-idle-time: 10m
+      max-life-time: 30m
+      validation-query: SELECT 1
+
+server:
+  shutdown: graceful
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info, metrics, prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+      group:
+        liveness:
+          include: livenessState      # never include dependencies: a DB outage must not restart pods
+        readiness:
+          include: readinessState, r2dbc, mongo, redis
+  tracing:
+    sampling:
+      probability: 0.1
+  otlp:
+    metrics:
+      export:
+        base-time-unit: seconds   # Prometheus naming conventions (…_seconds_bucket), not the OTLP default of ms
+  observations:
+    key-values:
+      application: ${spring.application.name}
+
+logging:
+  pattern:
+    correlation: "[${spring.application.name:},%X{traceId:-},%X{spanId:-},%X{correlationId:-}] "
+  include-application-name: false
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      paymentGateway:
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: 20
+        minimum-number-of-calls: 10
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 3
+        # A full bulkhead is OUR overload, not the provider failing: it must not open the circuit
+        ignore-exceptions:
+          - io.github.resilience4j.bulkhead.BulkheadFullException
+  bulkhead:
+    instances:
+      paymentGateway:
+        max-concurrent-calls: 25
+        max-wait-duration: 0       # reject at once instead of queueing behind a slow provider
+
+# Outbound partners. Base URLs come from the environment in prod; dev points them at the simulator.
+partners:
+  endpoints:
+    warehouse:
+      base-url: ${WAREHOUSE_BASE_URL:http://localhost:8089/warehouse}
+      response-timeout: 2s
+      max-connections: 20
+    carriers:
+      base-url: ${CARRIERS_BASE_URL:http://localhost:8089/carriers}
+      response-timeout: 1s
+      max-connections: 50
+    payment:
+      base-url: ${PAYMENT_BASE_URL:http://localhost:8089/payments}
+      response-timeout: 2s
+      max-connections: 50
+    catalog-feed:
+      base-url: ${CATALOG_FEED_BASE_URL:http://localhost:8089/catalog}
+      response-timeout: 10s
+      max-connections: 2
+
+# Built-in token issuer / resource server. Keys and the bootstrap admin come from the environment:
+#   AUTH_JWT_PRIVATE_KEY_LOCATION / AUTH_JWT_PUBLIC_KEY_LOCATION  (file:... or base64:<PEM>)
+#   AUTH_BOOTSTRAP_ADMIN_USERNAME / AUTH_BOOTSTRAP_ADMIN_PASSWORD (optional, first start only)
+#   AUTH_CORS_ALLOWED_ORIGINS (comma-separated)
+auth:
+  issuer: reactive-commerce
+  access-token-ttl: 15m

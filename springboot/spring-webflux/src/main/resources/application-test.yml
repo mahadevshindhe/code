@@ -1,0 +1,21 @@
+# Activated by integration tests (@ActiveProfiles("test")). Infrastructure comes from Testcontainers.
+management:
+  endpoint:
+    health:
+      show-details: always
+  otlp:
+    metrics:
+      export:
+        enabled: false   # no collector in tests; the in-memory registries still record everything
+
+logging:
+  level:
+    com.example.reactivecommerce: DEBUG
+    org.testcontainers: INFO
+
+shipping:
+  carriers: fastship,parcelco,slowpost,brokenpost   # includes the simulator's faulty carriers
+
+auth:
+  jwt:
+    generate-ephemeral-key: true   # throw-away key pair; tokens die with the process

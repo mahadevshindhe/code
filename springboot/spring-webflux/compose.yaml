@@ -1,0 +1,115 @@
+# Local infrastructure. In the `dev` profile, Spring Boot's docker-compose support starts it
+# and builds connection details from it, so no connection URLs or credentials are in application*.yml.
+# Copy .env.example to .env before the first start. Ports bind to 127.0.0.1 only.
+name: reactive-commerce
+
+services:
+  postgres:
+    image: postgres:18.7-alpine
+    environment:
+      POSTGRES_DB: commerce
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    ports: ["127.0.0.1::5432"]
+    volumes: [postgres-data:/var/lib/postgresql]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d commerce"]
+      interval: 5s
+      retries: 10
+
+  # Single-node replica set: change streams and multi-document transactions need one.
+  # Fixed host port, because the replica-set member is advertised as localhost:27017.
+  # No auth here: replica set + auth needs a keyFile. Local use only (127.0.0.1).
+  mongo:
+    image: mongo:8.0.38
+    command: ["--replSet", "rs0", "--bind_ip_all"]
+    environment:
+      MONGO_INITDB_DATABASE: commerce
+    ports: ["127.0.0.1:27017:27017"]
+    volumes: [mongo-data:/data/db]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval",
+             "try { rs.status().ok } catch (e) { rs.initiate({_id:'rs0',members:[{_id:0,host:'localhost:27017'}]}).ok }"]
+      interval: 5s
+      retries: 20
+
+  redis:
+    image: redis:8.12.0-alpine
+    ports: ["127.0.0.1::6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+
+  # KRaft single node with two listeners: localhost:9092 for the app on the host (dev profile), and
+  # kafka:29092 for containers on the compose network. A broker hands clients the ADVERTISED address,
+  # so one listener cannot serve both: "localhost" inside the app container is the app itself.
+  kafka:
+    image: apache/kafka:4.4.0
+    ports: ["127.0.0.1:9092:9092"]
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,INTERNAL://:29092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092,INTERNAL://kafka:29092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,INTERNAL:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 > /dev/null 2>&1"]
+      interval: 10s
+      retries: 12
+
+  # Grafana + Prometheus + Tempo + Loki + OTel collector in one container (http://localhost:3000)
+  otel-lgtm:
+    image: grafana/otel-lgtm:0.41.2
+    ports: ["127.0.0.1:3000:3000", "127.0.0.1::4317", "127.0.0.1::4318"]
+    volumes:
+      - ./docs/observability/grafana/commerce-dashboards.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/commerce-dashboards.yaml:ro
+      - ./docs/observability/grafana/reactive-commerce.json:/otel-lgtm/dashboards/reactive-commerce.json:ro
+
+  # The application itself, from the Dockerfile. Opt-in, so the dev profile (app on the host) never starts it:
+  #   docker compose --profile app up --build
+  # Runs the prod profile. Secrets come from .env (see .env.example), never from this file.
+  app:
+    profiles: ["app"]
+    build: .
+    image: reactive-commerce-platform:local
+    depends_on:
+      postgres: { condition: service_healthy }
+      mongo: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      kafka: { condition: service_healthy }
+    ports: ["127.0.0.1:8080:8080"]
+    stop_grace_period: 30s   # longer than spring.lifecycle.timeout-per-shutdown-phase, so draining can finish
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SPRING_R2DBC_URL: r2dbc:postgresql://postgres:5432/commerce
+      SPRING_R2DBC_USERNAME: ${POSTGRES_USER}
+      SPRING_R2DBC_PASSWORD: ${POSTGRES_PASSWORD}
+      SPRING_FLYWAY_URL: jdbc:postgresql://postgres:5432/commerce
+      SPRING_FLYWAY_USER: ${POSTGRES_USER}
+      SPRING_FLYWAY_PASSWORD: ${POSTGRES_PASSWORD}
+      # directConnection: the replica-set member advertises localhost:27017, unreachable from this container
+      SPRING_MONGODB_URI: mongodb://mongo:27017/commerce?directConnection=true
+      SPRING_DATA_REDIS_URL: redis://redis:6379
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      MANAGEMENT_OTLP_METRICS_EXPORT_URL: http://otel-lgtm:4318/v1/metrics
+      MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT: http://otel-lgtm:4318/v1/traces
+      MANAGEMENT_OPENTELEMETRY_LOGGING_EXPORT_OTLP_ENDPOINT: http://otel-lgtm:4318/v1/logs
+      AUTH_JWT_PRIVATE_KEY_LOCATION: ${AUTH_JWT_PRIVATE_KEY_LOCATION:-}   # the app fails fast if unset; `:?` here would break plain `docker compose up`
+      AUTH_JWT_PUBLIC_KEY_LOCATION: ${AUTH_JWT_PUBLIC_KEY_LOCATION:-}
+      AUTH_BOOTSTRAP_ADMIN_USERNAME: ${AUTH_BOOTSTRAP_ADMIN_USERNAME:-}
+      AUTH_BOOTSTRAP_ADMIN_PASSWORD: ${AUTH_BOOTSTRAP_ADMIN_PASSWORD:-}
+      # No real partners locally: run the simulator in-process (partner URLs default to localhost:8089)
+      SIMULATOR_ENABLED: "true"
+      TRACING_SAMPLING_PROBABILITY: "1.0"
+
+volumes:
+  postgres-data:
+  mongo-data:

@@ -1,0 +1,7 @@
+# Grafana provisioning: loads the dashboard JSON mounted next to it (see compose.yaml, otel-lgtm service)
+apiVersion: 1
+providers:
+  - name: reactive-commerce
+    type: file
+    options:
+      path: /otel-lgtm/dashboards
