@@ -1,0 +1,22 @@
+meta {
+  name: Only BOM-managed deps - error
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/webhook/java-dep-review
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "pom": "<project xmlns=\"http://maven.apache.org/POM/4.0.0\">\n  <modelVersion>4.0.0</modelVersion>\n  <groupId>com.example</groupId>\n  <artifactId>demo</artifactId>\n  <version>1.0.0</version>\n  <dependencies>\n    <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-web</artifactId></dependency>\n  </dependencies>\n</project>"
+  }
+}
+
+tests {
+  // Nothing has an explicit version, so the workflow stops instead of returning an empty PASS
+  test("rejected with 500", () => expect(res.status).to.equal(500));
+}

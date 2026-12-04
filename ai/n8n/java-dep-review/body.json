@@ -1,0 +1,31 @@
+{
+    "pom":  {
+                "value":  "\u003c?xml version=\"1.0\" encoding=\"UTF-8\"?\u003e\n\u003cproject xmlns=\"http://maven.apache.org/POM/4.0.0\"\u003e\n  \u003cmodelVersion\u003e4.0.0\u003c/modelVersion\u003e\n  \u003cparent\u003e\n    \u003cgroupId\u003eorg.springframework.boot\u003c/groupId\u003e\n    \u003cartifactId\u003espring-boot-starter-parent\u003c/artifactId\u003e\n    \u003cversion\u003e2.5.0\u003c/version\u003e\n  \u003c/parent\u003e\n  \u003cgroupId\u003ecom.example\u003c/groupId\u003e\n  \u003cartifactId\u003eorders-service\u003c/artifactId\u003e\n  \u003cversion\u003e1.0.0\u003c/version\u003e\n  \u003cproperties\u003e\n    \u003cjackson.version\u003e2.9.8\u003c/jackson.version\u003e\n  \u003c/properties\u003e\n  \u003cdependencies\u003e\n    \u003cdependency\u003e\n      \u003cgroupId\u003eorg.springframework.boot\u003c/groupId\u003e\n      \u003cartifactId\u003espring-boot-starter-web\u003c/artifactId\u003e\n    \u003c/dependency\u003e\n    \u003cdependency\u003e\n      \u003cgroupId\u003eorg.apache.logging.log4j\u003c/groupId\u003e\n      \u003cartifactId\u003elog4j-core\u003c/artifactId\u003e\n      \u003cversion\u003e2.14.1\u003c/version\u003e\n    \u003c/dependency\u003e\n    \u003cdependency\u003e\n      \u003cgroupId\u003ecom.fasterxml.jackson.core\u003c/groupId\u003e\n      \u003cartifactId\u003ejackson-databind\u003c/artifactId\u003e\n      \u003cversion\u003e${jackson.version}\u003c/version\u003e\n    \u003c/dependency\u003e\n    \u003cdependency\u003e\n      \u003cgroupId\u003eorg.yaml\u003c/groupId\u003e\n      \u003cartifactId\u003esnakeyaml\u003c/artifactId\u003e\n      \u003cversion\u003e1.33\u003c/version\u003e\n    \u003c/dependency\u003e\n    \u003cdependency\u003e\n      \u003cgroupId\u003eorg.junit.jupiter\u003c/groupId\u003e\n      \u003cartifactId\u003ejunit-jupiter\u003c/artifactId\u003e\n      \u003cversion\u003e5.10.2\u003c/version\u003e\n      \u003cscope\u003etest\u003c/scope\u003e\n    \u003c/dependency\u003e\n  \u003c/dependencies\u003e\n\u003c/project\u003e\n",
+                "PSPath":  "C:\\Users\\taram\\Downloads\\code\\ai\\n8n\\java-dep-review\\pom.xml",
+                "PSParentPath":  "C:\\Users\\taram\\Downloads\\code\\ai\\n8n\\java-dep-review",
+                "PSChildName":  "pom.xml",
+                "PSDrive":  {
+                                "CurrentLocation":  "Users\\taram\\Downloads\\code\\ai\\n8n\\java-dep-review",
+                                "Name":  "C",
+                                "Provider":  "Microsoft.PowerShell.Core\\FileSystem",
+                                "Root":  "C:\\",
+                                "Description":  "Local Disk",
+                                "MaximumSize":  null,
+                                "Credential":  "System.Management.Automation.PSCredential",
+                                "DisplayRoot":  null
+                            },
+                "PSProvider":  {
+                                   "ImplementingType":  "Microsoft.PowerShell.Commands.FileSystemProvider",
+                                   "HelpFile":  "System.Management.Automation.dll-Help.xml",
+                                   "Name":  "FileSystem",
+                                   "PSSnapIn":  "Microsoft.PowerShell.Core",
+                                   "ModuleName":  "Microsoft.PowerShell.Core",
+                                   "Module":  null,
+                                   "Description":  "",
+                                   "Capabilities":  52,
+                                   "Home":  "C:\\Users\\taram",
+                                   "Drives":  "C"
+                               },
+                "ReadCount":  1
+            }
+}

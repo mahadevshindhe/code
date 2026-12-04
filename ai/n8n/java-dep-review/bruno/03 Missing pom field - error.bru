@@ -1,0 +1,21 @@
+meta {
+  name: Missing pom field - error
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/webhook/java-dep-review
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "foo": "not a pom"
+  }
+}
+
+tests {
+  test("rejected with 500", () => expect(res.status).to.equal(500));
+}

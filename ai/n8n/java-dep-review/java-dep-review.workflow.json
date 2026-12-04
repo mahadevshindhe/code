@@ -1,0 +1,184 @@
+{
+  "name": "Architect: Java Dependency Review (pom.xml -> CVE + upgrade report)",
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "nodes": [
+    {
+      "id": "a1",
+      "name": "Webhook: POST pom.xml",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "6f1c2c8e-4b7a-4a51-9d0e-2b1f7f3a9c10",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "java-dep-review",
+        "responseMode": "responseNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "a2",
+      "name": "Parse pom.xml",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ],
+      "notes": "Why Code: XML node considered, but ${property} resolution and dedupe still need code",
+      "notesInFlow": true,
+      "parameters": {
+        "jsCode": "// Input: webhook POST JSON { \"pom\": \"<pom.xml as string>\" }\nconst pom = $input.first().json.body?.pom;\nif (typeof pom !== 'string' || !pom.includes('<project')) {\n  throw new Error('Send POST JSON: { \"pom\": \"<contents of pom.xml>\" }');\n}\nconst xml = pom.replace(/<!--[\\s\\S]*?-->/g, '');\nconst tag = (s, t) => (s.match(new RegExp(`<${t}>\\\\s*([^<]*?)\\\\s*</${t}>`)) || [])[1];\n\nconst props = {};\nconst propsBlock = (xml.match(/<properties>([\\s\\S]*?)<\\/properties>/) || [])[1] || '';\nfor (const m of propsBlock.matchAll(/<([\\w.\\-]+)>\\s*([^<]*?)\\s*<\\/\\1>/g)) props[m[1]] = m[2];\n// shortcut: project.version = first <version> outside <parent>; parent-POM/BOM-managed versions are reported as skipped, not resolved\nprops['project.version'] ??= tag(xml.replace(/<parent>[\\s\\S]*?<\\/parent>/, ''), 'version');\nconst resolve = v => v?.replace(/\\$\\{([^}]+)\\}/g, (all, k) => props[k] ?? all);\n\nconst seen = new Set(), deps = [], skipped = [];\nfor (const [, d] of xml.matchAll(/<dependency>([\\s\\S]*?)<\\/dependency>/g)) {\n  const groupId = resolve(tag(d, 'groupId')), artifactId = resolve(tag(d, 'artifactId'));\n  const version = resolve(tag(d, 'version')), scope = tag(d, 'scope') || 'compile';\n  if (!groupId || !artifactId) continue;\n  const key = `${groupId}:${artifactId}:${version}`;\n  if (seen.has(key)) continue;\n  seen.add(key);\n  if (!version || version.includes('${')) skipped.push(`${groupId}:${artifactId}`);\n  else deps.push({ groupId, artifactId, version, scope });\n}\nif (!deps.length) throw new Error(`No dependencies with explicit versions found (skipped: ${skipped.join(', ') || 'none'})`);\nreturn deps.map(d => ({ json: { ...d, skipped } }));\n"
+      }
+    },
+    {
+      "id": "a3",
+      "name": "Maven Central latest",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        0
+      ],
+      "onError": "continueRegularOutput",
+      "notes": "repo1 maven-metadata.xml: fast CDN; search.maven.org timed out",
+      "notesInFlow": true,
+      "parameters": {
+        "url": "=https://repo1.maven.org/maven2/{{ $json.groupId.replaceAll('.', '/') }}/{{ $json.artifactId }}/maven-metadata.xml",
+        "options": {
+          "timeout": 20000,
+          "batching": {
+            "batch": {
+              "batchSize": 5,
+              "batchInterval": 300
+            }
+          },
+          "response": {
+            "response": {
+              "responseFormat": "text"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "a4",
+      "name": "OSV vulnerability lookup",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        0
+      ],
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.osv.dev/v1/query",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ package: { name: $('Parse pom.xml').item.json.groupId + ':' + $('Parse pom.xml').item.json.artifactId, ecosystem: 'Maven' }, version: $('Parse pom.xml').item.json.version }) }}",
+        "options": {
+          "timeout": 20000,
+          "batching": {
+            "batch": {
+              "batchSize": 5,
+              "batchInterval": 300
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "a5",
+      "name": "Build architect report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        0
+      ],
+      "notes": "Why Code: Merge+Summarize considered; zipping 3 sources + severity ranking + markdown is one short node",
+      "notesInFlow": true,
+      "parameters": {
+        "jsCode": "// Zip by index: each HTTP node emits exactly one item per input (errors continue as items)\nconst deps = $('Parse pom.xml').all().map(i => i.json);\nconst maven = $('Maven Central latest').all().map(i => i.json);\nconst osv = $input.all().map(i => i.json);\nconst rank = { CRITICAL: 4, HIGH: 3, MODERATE: 2, MEDIUM: 2, LOW: 1, UNKNOWN: 1, NONE: 0 };\n// shortcut: simplified Maven ordering (numeric segments numeric, others lexical); fine for release versions\nconst cmp = (a, b) => {\n  const x = String(a).split(/[.-]/), y = String(b).split(/[.-]/);\n  for (let k = 0; k < Math.max(x.length, y.length); k++) {\n    const p = x[k] ?? '0', q = y[k] ?? '0';\n    const d = /^\\d+$/.test(p) && /^\\d+$/.test(q) ? Number(p) - Number(q) : p.localeCompare(q);\n    if (d) return Math.sign(d);\n  }\n  return 0;\n};\nconst isStable = v => !/[.-](alpha|beta|rc|cr|m|snapshot|preview|ea|b)\\d*([.-]|$)/i.test(v);\nconst max = vs => vs.reduce((m, v) => (m === null || cmp(v, m) > 0 ? v : m), null);\n\nconst rows = deps.map((d, i) => {\n  const versions = [...String(maven[i]?.data ?? '').matchAll(/<version>([^<]+)<\\/version>/g)].map(m => m[1]);\n  const latest = max(versions.filter(isStable)) ?? 'unknown';\n  const vulns = (osv[i]?.vulns || []).map(v => {\n    const fixes = (v.affected || []).flatMap(a => (a.ranges || []).flatMap(r => (r.events || []).map(e => e.fixed).filter(Boolean)));\n    // smallest fix above the current version = the minimal upgrade for this vuln\n    const fixedIn = fixes.filter(f => cmp(f, d.version) > 0).reduce((m, f) => (m === null || cmp(f, m) < 0 ? f : m), null);\n    return {\n      id: v.id,\n      cve: (v.aliases || []).find(a => a.startsWith('CVE-')) ?? null,\n      severity: (v.database_specific?.severity || 'UNKNOWN').toUpperCase(),\n      summary: v.summary ?? '',\n      fixedIn,\n    };\n  });\n  const worst = vulns.reduce((w, v) => (rank[v.severity] > rank[w] ? v.severity : w), 'NONE');\n  return {\n    coordinate: `${d.groupId}:${d.artifactId}`,\n    scope: d.scope,\n    current: d.version,\n    latest,\n    outdated: latest !== 'unknown' && cmp(latest, d.version) > 0,\n    // shortcut: highest per-vuln minimal fix; re-run the review with this version to confirm it is clean\n    upgradeTo: max(vulns.map(v => v.fixedIn).filter(Boolean)),\n    worstSeverity: worst,\n    lookupFailed: Boolean(osv[i]?.error),\n    vulns,\n  };\n}).sort((a, b) => rank[b.worstSeverity] - rank[a.worstSeverity] || b.vulns.length - a.vulns.length);\n\nconst count = s => rows.filter(r => r.worstSeverity === s).length;\nconst summary = {\n  dependencies: rows.length,\n  vulnerable: rows.filter(r => r.vulns.length).length,\n  critical: count('CRITICAL'),\n  high: count('HIGH'),\n  outdated: rows.filter(r => r.outdated).length,\n  lookupFailures: rows.filter(r => r.lookupFailed).length,\n  skippedManagedVersions: deps[0]?.skipped ?? [],\n};\n// Architect gate: never PASS when a vulnerability lookup failed\nconst verdict = summary.critical || summary.high ? 'BLOCK'\n  : summary.lookupFailures ? 'INCOMPLETE'\n  : summary.vulnerable ? 'REVIEW' : 'PASS';\n\nconst md = [\n  `# Java Dependency Review: ${verdict}`,\n  `${summary.dependencies} deps | ${summary.vulnerable} vulnerable (${summary.critical} critical, ${summary.high} high) | ${summary.outdated} outdated`,\n  '',\n  '| Dependency | Scope | Current | Upgrade to (min fix) | Latest stable | Worst | Vulns |',\n  '|---|---|---|---|---|---|---|',\n  ...rows.map(r => `| ${r.coordinate} | ${r.scope} | ${r.current} | ${r.upgradeTo ?? '-'} | ${r.latest} | ${r.lookupFailed ? 'LOOKUP FAILED' : r.worstSeverity} | ${r.vulns.length} |`),\n  summary.skippedManagedVersions.length ? `\\nNot checked (version managed by parent/BOM): ${summary.skippedManagedVersions.join(', ')}` : '',\n].join('\\n');\n\nreturn [{ json: { verdict, summary, reportMarkdown: md, dependencies: rows, generatedAt: new Date().toISOString() } }];\n"
+      }
+    },
+    {
+      "id": "a6",
+      "name": "Respond with report",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1100,
+        0
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Webhook: POST pom.xml": {
+      "main": [
+        [
+          {
+            "node": "Parse pom.xml",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse pom.xml": {
+      "main": [
+        [
+          {
+            "node": "Maven Central latest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Maven Central latest": {
+      "main": [
+        [
+          {
+            "node": "OSV vulnerability lookup",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OSV vulnerability lookup": {
+      "main": [
+        [
+          {
+            "node": "Build architect report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build architect report": {
+      "main": [
+        [
+          {
+            "node": "Respond with report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

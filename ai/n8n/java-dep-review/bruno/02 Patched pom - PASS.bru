@@ -1,0 +1,25 @@
+meta {
+  name: Patched pom - PASS
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/webhook/java-dep-review
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "pom": "<project xmlns=\"http://maven.apache.org/POM/4.0.0\">\n  <modelVersion>4.0.0</modelVersion>\n  <groupId>com.example</groupId>\n  <artifactId>demo</artifactId>\n  <version>1.0.0</version>\n  <dependencies>\n    <dependency><groupId>com.fasterxml.jackson.core</groupId><artifactId>jackson-databind</artifactId><version>2.18.11</version></dependency>\n    <dependency><groupId>org.apache.logging.log4j</groupId><artifactId>log4j-core</artifactId><version>2.25.4</version></dependency>\n    <dependency><groupId>org.yaml</groupId><artifactId>snakeyaml</artifactId><version>2.0</version></dependency>\n  </dependencies>\n</project>"
+  }
+}
+
+tests {
+  // New CVEs published later can turn this into REVIEW/BLOCK: bump the versions above when that happens
+  test("returns 200", () => expect(res.status).to.equal(200));
+  test("verdict is PASS", () => expect(res.body.verdict).to.equal("PASS"));
+  test("no vulnerable dependencies", () => expect(res.body.summary.vulnerable).to.equal(0));
+  test("markdown report present", () => expect(res.body.reportMarkdown).to.contain("# Java Dependency Review: PASS"));
+}

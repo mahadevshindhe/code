@@ -1,0 +1,39 @@
+meta {
+  name: Vulnerable sample pom - BLOCK
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/webhook/java-dep-review
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "pom": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<project xmlns=\"http://maven.apache.org/POM/4.0.0\">\n  <modelVersion>4.0.0</modelVersion>\n  <parent>\n    <groupId>org.springframework.boot</groupId>\n    <artifactId>spring-boot-starter-parent</artifactId>\n    <version>2.5.0</version>\n  </parent>\n  <groupId>com.example</groupId>\n  <artifactId>orders-service</artifactId>\n  <version>1.0.0</version>\n  <properties>\n    <jackson.version>2.9.8</jackson.version>\n  </properties>\n  <dependencies>\n    <dependency>\n      <groupId>org.springframework.boot</groupId>\n      <artifactId>spring-boot-starter-web</artifactId>\n    </dependency>\n    <dependency>\n      <groupId>org.apache.logging.log4j</groupId>\n      <artifactId>log4j-core</artifactId>\n      <version>2.14.1</version>\n    </dependency>\n    <dependency>\n      <groupId>com.fasterxml.jackson.core</groupId>\n      <artifactId>jackson-databind</artifactId>\n      <version>${jackson.version}</version>\n    </dependency>\n    <dependency>\n      <groupId>org.yaml</groupId>\n      <artifactId>snakeyaml</artifactId>\n      <version>1.33</version>\n    </dependency>\n    <dependency>\n      <groupId>org.junit.jupiter</groupId>\n      <artifactId>junit-jupiter</artifactId>\n      <version>5.10.2</version>\n      <scope>test</scope>\n    </dependency>\n  </dependencies>\n</project>\n"
+  }
+}
+
+tests {
+  test("returns 200", () => expect(res.status).to.equal(200));
+  test("verdict is BLOCK", () => expect(res.body.verdict).to.equal("BLOCK"));
+  test("log4j flagged CRITICAL (Log4Shell)", () => {
+    const d = res.body.dependencies.find(x => x.coordinate === "org.apache.logging.log4j:log4j-core");
+    expect(d.worstSeverity).to.equal("CRITICAL");
+    expect(d.vulns.map(v => v.cve)).to.include("CVE-2021-44228");
+    expect(d.upgradeTo).to.be.a("string");
+  });
+  test("jackson ${property} version resolved", () => {
+    const d = res.body.dependencies.find(x => x.coordinate.endsWith("jackson-databind"));
+    expect(d.current).to.equal("2.9.8");
+  });
+  test("BOM-managed dependency reported as skipped", () => {
+    expect(res.body.summary.skippedManagedVersions).to.include("org.springframework.boot:spring-boot-starter-web");
+  });
+  test("no lookup failures", () => expect(res.body.summary.lookupFailures).to.equal(0));
+  test("latest versions resolved and stable", () => {
+    for (const d of res.body.dependencies) expect(d.latest).to.not.match(/unknown|alpha|beta|rc|snapshot/i);
+  });
+}

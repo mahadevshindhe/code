@@ -1,0 +1,9 @@
+{
+  "version": "1",
+  "name": "Java Dependency Review",
+  "type": "collection",
+  "ignore": [
+    "node_modules",
+    ".git"
+  ]
+}
