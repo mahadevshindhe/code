@@ -1,0 +1,23 @@
+meta {
+  name: Subscriber received requests
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{subscriberUrl}}/__admin/requests?limit=20
+  body: none
+  auth: none
+}
+
+docs {
+  WireMock's request journal: every delivery attempt, with its X-Event-Id, X-Timestamp and X-Signature-256 headers.
+}
+
+tests {
+  test("deliveries are signed", function() {
+    const reqs = res.body.requests.filter(r => r.request.url === "/hooks");
+    expect(reqs.length).to.be.greaterThan(0);
+    expect(reqs[0].request.headers["X-Signature-256"]).to.match(/^sha256=[0-9a-f]{64}$/);
+  });
+}

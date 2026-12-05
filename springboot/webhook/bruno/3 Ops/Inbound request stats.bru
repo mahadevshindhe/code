@@ -1,0 +1,21 @@
+meta {
+  name: Inbound request stats
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{appUrl}}/actuator/metrics/http.server.requests?tag=uri:/webhooks/events
+  body: none
+  auth: none
+}
+
+docs {
+  Add &tag=status:202 (accepted), status:200 (duplicate) or status:401 (rejected).
+}
+
+tests {
+  test("returns 200", function() {
+    expect(res.status).to.equal(200);
+  });
+}

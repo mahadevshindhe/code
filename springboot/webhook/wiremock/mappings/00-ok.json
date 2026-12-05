@@ -1,0 +1,5 @@
+{
+  "priority": 10,
+  "request": { "method": "POST", "url": "/hooks" },
+  "response": { "status": 200, "jsonBody": { "received": true } }
+}

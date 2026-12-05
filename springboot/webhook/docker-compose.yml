@@ -1,0 +1,51 @@
+services:
+  postgres:
+    image: postgres:17.5-alpine
+    environment:
+      POSTGRES_DB: webhooks
+      POSTGRES_USER: webhooks
+      POSTGRES_PASSWORD: webhooks
+    ports:
+      - "5433:5432"   # 5433 on the host: avoids clashing with a locally installed Postgres
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U webhooks -d webhooks"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Downstream subscriber for the dispatcher. Responses are scripted by the envelope's "type"
+  # (see wiremock/mappings); every received request is inspectable at /__admin/requests.
+  subscriber:
+    image: wiremock/wiremock:3.13.1
+    command: ["--port", "8080", "--disable-banner"]
+    ports:
+      - "8089:8080"
+    volumes:
+      - ./wiremock:/home/wiremock:ro
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:8080/__admin/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Optional: run the app itself in Docker with `docker compose --profile app up -d --build`.
+  app:
+    profiles: ["app"]
+    build: .
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/webhooks
+      WEBHOOK_OUTBOUND_TARGET_URL: http://subscriber:8080/hooks
+      WEBHOOK_INBOUND_SECRET: ${WEBHOOK_INBOUND_SECRET:-dev-only-inbound-secret-change-me-0123456789}
+      WEBHOOK_OUTBOUND_SECRET: ${WEBHOOK_OUTBOUND_SECRET:-dev-only-outbound-secret-change-me-012345678}
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      subscriber:
+        condition: service_healthy
+
+volumes:
+  pgdata:

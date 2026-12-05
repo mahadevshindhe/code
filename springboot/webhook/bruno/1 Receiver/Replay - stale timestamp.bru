@@ -1,0 +1,32 @@
+meta {
+  name: Replay - stale timestamp
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{appUrl}}/webhooks/events
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "type": "order.created",
+    "orderId": 1001,
+    "amount": 49.9
+  }
+}
+
+vars:pre-request {
+  tsOffset: -600
+}
+
+tests {
+  test("returns 401", function() {
+    expect(res.status).to.equal(401);
+  });
+  test("reason is the tolerance window", function() {
+    expect(res.body.detail).to.equal("timestamp outside tolerance window");
+  });
+}

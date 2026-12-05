@@ -1,0 +1,21 @@
+meta {
+  name: Throttle - 429 Retry-After 5 (DEAD_LETTER)
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{appUrl}}/webhooks/events
+  body: json
+  auth: none
+}
+
+body:json {
+  {"type": "order.throttle", "orderId": 2000}
+}
+
+tests {
+  test("receiver accepts it", function() {
+    expect(res.status).to.equal(202);
+  });
+}

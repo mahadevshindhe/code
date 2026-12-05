@@ -1,0 +1,44 @@
+spring:
+  application:
+    name: webhook
+  datasource:
+    # Override with SPRING_DATASOURCE_URL / _USERNAME / _PASSWORD.
+    url: jdbc:postgresql://localhost:5433/webhooks
+    username: webhooks
+    password: webhooks
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  threads:
+    virtual:
+      enabled: true
+  mvc:
+    problemdetails:
+      enabled: true
+
+webhook:
+  inbound:
+    # Dev-only default. Override with WEBHOOK_INBOUND_SECRET in any shared environment.
+    secret: dev-only-inbound-secret-change-me-0123456789
+    tolerance: 5m          # replay window: |now - X-Timestamp| must be within this
+    batch-size: 50
+    poll-interval-ms: 500
+  outbound:
+    # Dev-only default. Override with WEBHOOK_OUTBOUND_SECRET.
+    secret: dev-only-outbound-secret-change-me-012345678
+    target-url: http://localhost:8089/hooks   # WEBHOOK_OUTBOUND_TARGET_URL
+    max-attempts: 6
+    base-delay: 1s         # attempt n waits ~base * 2^(n-1), jittered, capped at max-delay
+    max-delay: 5m
+    lease: 1m              # must exceed connect-timeout + read-timeout, or a slow send is re-claimed
+    batch-size: 20
+    poll-interval-ms: 1000
+    connect-timeout: 2s
+    read-timeout: 5s
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics

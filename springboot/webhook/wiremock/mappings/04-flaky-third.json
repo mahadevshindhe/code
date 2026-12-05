@@ -1,0 +1,11 @@
+{
+  "priority": 1,
+  "scenarioName": "flaky",
+  "requiredScenarioState": "third",
+  "newScenarioState": "Started",
+  "request": {
+    "method": "POST", "url": "/hooks",
+    "bodyPatterns": [{ "matchesJsonPath": { "expression": "$.type", "equalTo": "order.flaky" } }]
+  },
+  "response": { "status": 200 }
+}

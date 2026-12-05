@@ -1,0 +1,17 @@
+meta {
+  name: Health
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{appUrl}}/actuator/health
+  body: none
+  auth: none
+}
+
+tests {
+  test("is UP", function() {
+    expect(res.body.status).to.equal("UP");
+  });
+}

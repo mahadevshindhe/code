@@ -1,0 +1,21 @@
+meta {
+  name: Duplicate - first delivery
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{appUrl}}/webhooks/events
+  body: json
+  auth: none
+}
+
+body:json {
+  {"type": "order.created", "orderId": 1002}
+}
+
+tests {
+  test("returns 202", function() {
+    expect(res.status).to.equal(202);
+  });
+}

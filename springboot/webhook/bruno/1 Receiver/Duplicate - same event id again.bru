@@ -1,0 +1,28 @@
+meta {
+  name: Duplicate - same event id again
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{appUrl}}/webhooks/events
+  body: json
+  auth: none
+}
+
+body:json {
+  {"type": "order.created", "orderId": 1002}
+}
+
+vars:pre-request {
+  reuseEventId: true
+}
+
+tests {
+  test("returns 200", function() {
+    expect(res.status).to.equal(200);
+  });
+  test("status is duplicate", function() {
+    expect(res.body.status).to.equal("duplicate");
+  });
+}

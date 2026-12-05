@@ -1,0 +1,52 @@
+script:pre-request {
+  // Signs every request that carries a body, per the receiver's contract:
+  //   X-Signature-256 = "sha256=" + hex(HMAC-SHA256(secret, "{X-Event-Id}.{X-Timestamp}.{raw body}"))
+  // Request vars (vars:pre-request) select the negative cases:
+  //   reuseEventId: true  -> send the previous request's event id (duplicate)
+  //   tsOffset: -600      -> shift the timestamp in seconds (replay / stale)
+  //   badSignature: true  -> send a wrong signature
+  //   tamper: true        -> change the body after signing it
+  //   unsigned: true      -> send no signing headers at all
+  const CryptoJS = require("crypto-js");
+
+  const raw = req.getBody();
+  if (raw === undefined || raw === null || raw === "" || bru.getRequestVar("unsigned")) {
+    return;
+  }
+  // Sign exactly the bytes that go on the wire, so send the body as a pre-serialised string.
+  // (axios JSON-encodes a string that is not valid JSON, so malformed bodies can't be sent from Bruno;
+  // use scripts/demo.sh or curl for that case.)
+  let body = typeof raw === "string" ? raw : JSON.stringify(raw);
+
+  const id = bru.getRequestVar("reuseEventId")
+    ? bru.getVar("lastEventId")
+    : "evt_" + Date.now() + "_" + Math.floor(Math.random() * 1e6);
+  bru.setVar("lastEventId", id);
+
+  const ts = Math.floor(Date.now() / 1000) + Number(bru.getRequestVar("tsOffset") || 0);
+  const secret = bru.getEnvVar("inboundSecret");
+  let signature = "sha256=" + CryptoJS.HmacSHA256(id + "." + ts + "." + body, secret).toString(CryptoJS.enc.Hex);
+
+  if (bru.getRequestVar("badSignature")) {
+    signature = "sha256=deadbeef";
+  }
+  if (bru.getRequestVar("tamper")) {
+    body = body.replace("49.9", "4999");
+  }
+
+  req.setHeader("Content-Type", "application/json");
+  req.setHeader("X-Event-Id", id);
+  req.setHeader("X-Timestamp", String(ts));
+  req.setHeader("X-Signature-256", signature);
+  req.setBody(body);
+}
+
+docs {
+  # Webhook Demo
+
+  Start the stack first: `docker compose up -d --wait` and `mvn spring-boot:run`, then select the **local** environment.
+
+  The collection pre-request script signs every request with a body. Run **1 Receiver** in order: request 3 reuses
+  the event id from request 2. **2 Dispatcher** sends events that the WireMock subscriber answers with 503, 400 or
+  429. Wait about 40 s, then open **3 Ops / Outbound delivery metrics** or run `scripts/demo.sh status`.
+}

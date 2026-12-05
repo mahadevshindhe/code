@@ -1,0 +1,8 @@
+{
+  "priority": 1,
+  "request": {
+    "method": "POST", "url": "/hooks",
+    "bodyPatterns": [{ "matchesJsonPath": { "expression": "$.type", "equalTo": "order.fail" } }]
+  },
+  "response": { "status": 503 }
+}

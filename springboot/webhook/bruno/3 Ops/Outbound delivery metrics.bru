@@ -1,0 +1,23 @@
+meta {
+  name: Outbound delivery metrics
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{appUrl}}/actuator/metrics/webhook.outbound.deliveries
+  body: none
+  auth: none
+}
+
+docs {
+  Count of finished delivery attempts. Drill into one outcome with the tag parameter:
+  ?tag=outcome:delivered | failed | dead_letter | retry_scheduled
+  Returns 404 until the first delivery happens.
+}
+
+tests {
+  test("returns 200", function() {
+    expect(res.status).to.equal(200);
+  });
+}

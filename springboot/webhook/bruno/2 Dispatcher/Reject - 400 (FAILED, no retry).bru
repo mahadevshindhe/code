@@ -1,0 +1,21 @@
+meta {
+  name: Reject - 400 (FAILED, no retry)
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{appUrl}}/webhooks/events
+  body: json
+  auth: none
+}
+
+body:json {
+  {"type": "order.reject", "orderId": 2000}
+}
+
+tests {
+  test("receiver accepts it", function() {
+    expect(res.status).to.equal(202);
+  });
+}

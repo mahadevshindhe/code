@@ -1,0 +1,21 @@
+meta {
+  name: Missing type field
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{appUrl}}/webhooks/events
+  body: json
+  auth: none
+}
+
+body:json {
+  {"orderId": 1003}
+}
+
+tests {
+  test("returns 400", function() {
+    expect(res.status).to.equal(400);
+  });
+}

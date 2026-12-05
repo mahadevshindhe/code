@@ -1,0 +1,29 @@
+meta {
+  name: Missing signature headers
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{appUrl}}/webhooks/events
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+vars:pre-request {
+  unsigned: true
+}
+
+body:json {
+  {"type": "order.created"}
+}
+
+tests {
+  test("returns 401", function() {
+    expect(res.status).to.equal(401);
+  });
+}

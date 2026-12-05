@@ -1,0 +1,28 @@
+meta {
+  name: Valid signature
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{appUrl}}/webhooks/events
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "type": "order.created",
+    "orderId": 1001,
+    "amount": 49.9
+  }
+}
+
+tests {
+  test("returns 202", function() {
+    expect(res.status).to.equal(202);
+  });
+  test("status is accepted", function() {
+    expect(res.body.status).to.equal("accepted");
+  });
+}

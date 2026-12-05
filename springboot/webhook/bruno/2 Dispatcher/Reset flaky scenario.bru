@@ -1,0 +1,17 @@
+meta {
+  name: Reset flaky scenario
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{subscriberUrl}}/__admin/scenarios/reset
+  body: none
+  auth: none
+}
+
+tests {
+  test("returns 200", function() {
+    expect(res.status).to.equal(200);
+  });
+}
