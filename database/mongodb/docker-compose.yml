@@ -1,0 +1,35 @@
+# Local MongoDB for learning: single-node replica set (needed for transactions & change streams)
+# + mongo-express web UI. No auth — local use only, never expose these ports publicly.
+services:
+  mongo:
+    image: mongo:8.0
+    container_name: mongodb
+    command: ["--replSet", "rs0", "--bind_ip_all"]
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+      - ./examples:/examples:ro
+    healthcheck:
+      # Initiates the replica set on first start, then just reports status.
+      test: >
+        mongosh --quiet --eval "try { rs.status().ok } catch (e) { rs.initiate({_id:'rs0',members:[{_id:0,host:'localhost:27017'}]}).ok }"
+      interval: 5s
+      timeout: 10s
+      retries: 20
+      start_period: 10s
+
+  mongo-express:
+    image: mongo-express:latest
+    container_name: mongo-express
+    depends_on:
+      mongo:
+        condition: service_healthy
+    ports:
+      - "8081:8081"
+    environment:
+      ME_CONFIG_MONGODB_URL: mongodb://mongo:27017/?directConnection=true
+      ME_CONFIG_BASICAUTH: "false"
+
+volumes:
+  mongo-data:
