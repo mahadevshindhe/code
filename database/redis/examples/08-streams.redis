@@ -1,0 +1,35 @@
+# ===== 08 Streams — append-only log with consumer groups (event sourcing, job processing) =====
+DEL stream:orders
+
+# --- Produce: * = auto id (ms-seq). MAXLEN ~ caps size cheaply.
+XADD stream:orders * order_id 1001 amount 250 status created
+XADD stream:orders * order_id 1002 amount 99 status created
+XADD stream:orders MAXLEN ~ 10000 * order_id 1003 amount 410 status created
+XLEN stream:orders
+XRANGE stream:orders - +
+XREVRANGE stream:orders + - COUNT 1
+XREAD COUNT 2 STREAMS stream:orders 0
+
+# --- Consumer group: each message goes to ONE consumer in the group; acked when done
+XGROUP CREATE stream:orders billing 0
+XGROUP CREATE stream:orders shipping $
+XREADGROUP GROUP billing worker-1 COUNT 2 STREAMS stream:orders >
+XREADGROUP GROUP billing worker-2 COUNT 2 STREAMS stream:orders >
+XPENDING stream:orders billing
+XPENDING stream:orders billing - + 10
+
+# --- worker-1 died: worker-2 claims messages idle > 0 ms (use e.g. 60000 in real life)
+XAUTOCLAIM stream:orders billing worker-2 0 0-0 COUNT 10
+XPENDING stream:orders billing - + 10 worker-2
+
+# --- Introspection
+XINFO STREAM stream:orders
+XINFO GROUPS stream:orders
+XINFO CONSUMERS stream:orders billing
+
+# --- Blocking read of new messages only (times out after 1000 ms here)
+XREAD BLOCK 1000 STREAMS stream:orders $
+
+# --- Housekeeping
+XTRIM stream:orders MAXLEN 2
+XLEN stream:orders

@@ -1,0 +1,28 @@
+# ===== 04 Sets — unique unordered members: tags, followers, dedup =====
+DEL tags:post:1 tags:post:2 online:users followers:alice followers:bob common tmp:union
+
+SADD tags:post:1 redis nosql database cache
+SADD tags:post:1 redis
+SMEMBERS tags:post:1
+SCARD tags:post:1
+SISMEMBER tags:post:1 cache
+SMISMEMBER tags:post:1 cache sql
+SREM tags:post:1 database
+
+# --- Set algebra: social graph & recommendations
+SADD followers:alice u1 u2 u3 u4
+SADD followers:bob u3 u4 u5
+SINTER followers:alice followers:bob
+SINTERCARD 2 followers:alice followers:bob
+SUNION followers:alice followers:bob
+SDIFF followers:alice followers:bob
+SINTERSTORE common followers:alice followers:bob
+SMEMBERS common
+SUNIONSTORE tmp:union followers:alice followers:bob
+SCARD tmp:union
+
+# --- Random picks: lottery / sampling
+SRANDMEMBER followers:alice 2
+SPOP tmp:union
+SMOVE followers:bob followers:alice u5
+SSCAN followers:alice 0 MATCH u*

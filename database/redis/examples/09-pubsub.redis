@@ -1,0 +1,20 @@
+# ===== 09 Pub/Sub — fire-and-forget messaging (no persistence, no replay) =====
+# SUBSCRIBE blocks the connection, so run a subscriber in a SECOND terminal first:
+#   docker exec -it redis redis-cli SUBSCRIBE notifications
+#   docker exec -it redis redis-cli PSUBSCRIBE "orders.*"
+#   docker exec -it redis redis-cli SSUBSCRIBE shard:chat
+# Then run this file and watch the messages arrive there.
+# PUBLISH returns how many subscribers received the message (0 = nobody listening = message lost).
+
+PUBLISH notifications "deploy finished"
+PUBLISH orders.created "order 1001"
+PUBLISH orders.paid "order 1001"
+SPUBLISH shard:chat "sharded pub/sub message (scales in Redis Cluster)"
+
+# --- Who is listening?
+PUBSUB CHANNELS
+PUBSUB NUMSUB notifications
+PUBSUB NUMPAT
+PUBSUB SHARDCHANNELS
+
+# Need durability, replay or consumer groups? Use Streams (08-streams.redis) instead.

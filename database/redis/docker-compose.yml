@@ -1,0 +1,47 @@
+# Local Redis for learning: Redis 8 (includes JSON, Query Engine/Search, TimeSeries,
+# probabilistic types and Vector Sets) + RedisInsight web UI.
+# No password — local use only, never expose these ports publicly.
+services:
+  redis:
+    image: redis:8
+    container_name: redis
+    command: ["redis-server", "--appendonly", "yes", "--appendfsync", "everysec"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+      - ./examples:/examples:ro
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redisinsight:
+    image: redis/redisinsight:latest
+    container_name: redisinsight
+    depends_on:
+      redis:
+        condition: service_healthy
+    ports:
+      - "5540:5540"
+    volumes:
+      - redisinsight-data:/data
+
+  # Opt-in read replica for 21-replication.redis:  docker compose --profile replication up -d
+  redis-replica:
+    image: redis:8
+    container_name: redis-replica
+    profiles: ["replication"]
+    command: ["redis-server", "--replicaof", "redis", "6379"]
+    depends_on:
+      redis:
+        condition: service_healthy
+    ports:
+      - "6380:6379"
+    volumes:
+      - ./examples:/examples:ro
+
+volumes:
+  redis-data:
+  redisinsight-data:

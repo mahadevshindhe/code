@@ -1,0 +1,42 @@
+# ===== 03 Lists — ordered sequences, queues, stacks, capped logs =====
+DEL queue:jobs queue:processing stack:undo log:recent tasks:a tasks:b
+
+# --- Queue (FIFO): push left, pop right
+LPUSH queue:jobs "job1" "job2" "job3"
+LRANGE queue:jobs 0 -1
+LLEN queue:jobs
+RPOP queue:jobs
+RPOP queue:jobs 2
+RPOP queue:jobs
+
+# --- Stack (LIFO): push and pop the same side
+RPUSH stack:undo "type a" "type b" "delete"
+RPOP stack:undo
+LRANGE stack:undo 0 -1
+
+# --- Reliable queue: atomically move job to a processing list, remove after success
+RPUSH queue:jobs "email:1" "email:2"
+LMOVE queue:jobs queue:processing LEFT RIGHT
+LRANGE queue:processing 0 -1
+LREM queue:processing 1 "email:1"
+
+# --- Blocking pop: workers wait for work instead of polling (timeout in seconds, 0 = forever)
+BLPOP queue:jobs 1
+BLPOP queue:jobs 1
+BLMOVE queue:jobs queue:processing LEFT RIGHT 1
+
+# --- Capped list: keep only the latest N items (activity feed, recent logs)
+LPUSH log:recent "e1" "e2" "e3" "e4" "e5" "e6"
+LTRIM log:recent 0 2
+LRANGE log:recent 0 -1
+
+# --- Index / insert / set / position
+LINDEX log:recent 0
+LINSERT log:recent BEFORE "e5" "e5b"
+LSET log:recent 0 "e6-edited"
+LPOS log:recent "e5"
+LRANGE log:recent 0 -1
+
+# --- Pop from the first non-empty of several lists
+RPUSH tasks:b "b1" "b2"
+LMPOP 2 tasks:a tasks:b LEFT COUNT 2

@@ -1,0 +1,36 @@
+# ===== 14 Redis Query Engine (Search) — secondary indexes, full-text, filters, aggregations =====
+# Seeds its own JSON docs under prefix "item:".
+# First run prints "Index not found" for the DROPINDEX lines — expected, they only reset the lab.
+FT.DROPINDEX idx:items
+DEL item:1 item:2 item:3 item:4 cust:1 cust:2
+
+JSON.SET item:1 $ '{"name":"Wireless Mouse","description":"ergonomic bluetooth mouse","category":"accessories","price":25,"rating":4.5}'
+JSON.SET item:2 $ '{"name":"Mechanical Keyboard","description":"rgb mechanical keyboard with blue switches","category":"accessories","price":89,"rating":4.7}'
+JSON.SET item:3 $ '{"name":"4K Monitor","description":"27 inch ultra hd monitor","category":"displays","price":329,"rating":4.3}'
+JSON.SET item:4 $ '{"name":"Bluetooth Speaker","description":"portable waterproof speaker","category":"audio","price":59,"rating":4.1}'
+
+# --- Index all JSON keys with prefix item: (index updates automatically on every write)
+FT.CREATE idx:items ON JSON PREFIX 1 item: SCHEMA $.name AS name TEXT WEIGHT 2 $.description AS description TEXT $.category AS category TAG $.price AS price NUMERIC SORTABLE $.rating AS rating NUMERIC
+FT.INFO idx:items
+
+# --- Full-text, tag, numeric range, combined
+FT.SEARCH idx:items "bluetooth"
+FT.SEARCH idx:items "@category:{accessories}" RETURN 2 name price
+FT.SEARCH idx:items "@price:[50 400]" SORTBY price ASC RETURN 2 name price
+FT.SEARCH idx:items "@category:{accessories} @price:[0 50]" RETURN 1 name
+FT.SEARCH idx:items "keyb*" RETURN 1 name
+FT.SEARCH idx:items "%%keybord%%" RETURN 1 name
+FT.SEARCH idx:items "-@category:{accessories}" RETURN 1 name
+FT.SEARCH idx:items "*" SORTBY rating DESC LIMIT 0 2 RETURN 2 name rating
+
+# --- Aggregation: group by category
+FT.AGGREGATE idx:items "*" LOAD 2 @category @price GROUPBY 1 @category REDUCE COUNT 0 AS items REDUCE AVG 1 @price AS avg_price SORTBY 2 @avg_price DESC
+
+# --- Hash documents can be indexed too
+HSET cust:1 name "Alice" city "Bangalore" age 31
+HSET cust:2 name "Bob" city "Mumbai" age 45
+FT.DROPINDEX idx:cust
+FT.CREATE idx:cust ON HASH PREFIX 1 cust: SCHEMA name TEXT city TAG age NUMERIC
+FT.SEARCH idx:cust "@city:{Bangalore}"
+FT.SEARCH idx:cust "@age:[40 +inf]"
+FT._LIST

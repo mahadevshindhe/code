@@ -1,0 +1,25 @@
+# ===== 11 Server-side scripting — Lua EVAL and Redis Functions =====
+DEL stock:sku1 rl:api:u1 mylib:counter
+
+# --- EVAL: script runs atomically. KEYS[] for key names, ARGV[] for values.
+EVAL "return redis.call('SET', KEYS[1], ARGV[1])" 1 stock:sku1 10
+
+# Atomic "decrement only if enough stock" — impossible to do race-free with plain GET + DECR
+EVAL "local s = tonumber(redis.call('GET', KEYS[1]) or 0) if s >= tonumber(ARGV[1]) then return redis.call('DECRBY', KEYS[1], ARGV[1]) else return -1 end" 1 stock:sku1 3
+EVAL "local s = tonumber(redis.call('GET', KEYS[1]) or 0) if s >= tonumber(ARGV[1]) then return redis.call('DECRBY', KEYS[1], ARGV[1]) else return -1 end" 1 stock:sku1 50
+
+# --- Cache the script on the server, call it by SHA (saves bandwidth)
+SCRIPT LOAD "return redis.call('INCR', KEYS[1])"
+EVALSHA 61636018f4e6b5817b89791bbed242f93fa089e3 1 mylib:counter
+SCRIPT EXISTS 61636018f4e6b5817b89791bbed242f93fa089e3
+# (If EVALSHA says NOSCRIPT, copy the SHA printed by SCRIPT LOAD above.)
+
+# --- Read-only variant (can run on replicas)
+EVAL_RO "return redis.call('GET', KEYS[1])" 1 stock:sku1
+
+# --- Redis Functions (7.0+): named, persisted & replicated libraries — preferred over EVAL for app logic
+FUNCTION LOAD REPLACE "#!lua name=mylib\nredis.register_function('incr_by_capped', function(keys, args) local v = redis.call('INCRBY', keys[1], args[1]) local cap = tonumber(args[2]) if v > cap then redis.call('SET', keys[1], cap) return cap end return v end)"
+FCALL incr_by_capped 1 mylib:counter 5 8
+FCALL incr_by_capped 1 mylib:counter 5 8
+FUNCTION LIST LIBRARYNAME mylib
+FUNCTION DELETE mylib

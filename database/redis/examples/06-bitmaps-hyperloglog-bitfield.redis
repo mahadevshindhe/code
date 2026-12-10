@@ -1,0 +1,30 @@
+# ===== 06 Bitmaps, HyperLogLog, Bitfields — compact analytics =====
+DEL active:2026-12-01 active:2026-12-02 active:both active:any uv:page:home uv:page:about uv:site player:1:stats
+
+# --- Bitmaps: one bit per user id. 10M users ~ 1.2 MB per day.
+SETBIT active:2026-12-01 5 1
+SETBIT active:2026-12-01 7 1
+SETBIT active:2026-12-01 100 1
+SETBIT active:2026-12-02 7 1
+SETBIT active:2026-12-02 9 1
+GETBIT active:2026-12-01 7
+BITCOUNT active:2026-12-01
+BITOP AND active:both active:2026-12-01 active:2026-12-02
+BITCOUNT active:both
+BITOP OR active:any active:2026-12-01 active:2026-12-02
+BITCOUNT active:any
+BITPOS active:2026-12-01 1
+
+# --- HyperLogLog: approximate unique count, ~0.81% error, max 12 KB per key
+PFADD uv:page:home u1 u2 u3 u4 u2 u1
+PFADD uv:page:about u3 u5 u6
+PFCOUNT uv:page:home
+PFCOUNT uv:page:home uv:page:about
+PFMERGE uv:site uv:page:home uv:page:about
+PFCOUNT uv:site
+
+# --- Bitfield: many small integers packed in one string (game stats, counters)
+BITFIELD player:1:stats SET u8 0 100 SET u16 8 5000
+BITFIELD player:1:stats GET u8 0 GET u16 8
+BITFIELD player:1:stats INCRBY u8 0 200
+BITFIELD player:1:stats OVERFLOW SAT INCRBY u8 0 200

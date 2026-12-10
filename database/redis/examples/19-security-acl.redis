@@ -1,0 +1,25 @@
+# ===== 19 Security — ACL users, permissions, key patterns =====
+# Local container has the default user with no password. In production: requirepass/ACL, TLS, no public port.
+ACL DELUSER app_ro app_rw
+
+# --- Read-only user limited to cache:* keys
+ACL SETUSER app_ro on >ro_secret ~cache:* +@read -@dangerous
+# --- App user: read/write on app keys, no admin / dangerous commands
+ACL SETUSER app_rw on >rw_secret ~app:* ~cache:* &notifications +@all -@dangerous -@admin
+ACL LIST
+ACL GETUSER app_ro
+ACL DRYRUN app_ro GET cache:x
+ACL DRYRUN app_ro SET cache:x 1
+ACL DRYRUN app_ro GET other:x
+ACL DRYRUN app_rw FLUSHALL
+ACL CAT
+ACL WHOAMI
+
+# Try it interactively:
+#   docker exec -it redis redis-cli --user app_ro --pass ro_secret
+#   GET cache:x     -> works
+#   SET cache:x 1   -> NOPERM
+
+# --- Audit failed auth / permission denials
+ACL LOG 5
+ACL DELUSER app_ro app_rw

@@ -1,0 +1,23 @@
+# ===== 18 Keyspace notifications & client-side caching =====
+DEL watched:key
+
+# --- Keyspace notifications: Redis publishes events when keys change or expire.
+# In a second terminal first run:
+#   docker exec -it redis redis-cli PSUBSCRIBE "__keyevent@0__:*"
+# E = keyevent channel, x = expired, g = generic (DEL...), $ = string commands
+CONFIG SET notify-keyspace-events Exg$
+SET watched:key "v1" PX 500
+DEL watched:key
+SET watched:key "v2"
+CONFIG GET notify-keyspace-events
+# Reset to default (off) — notifications cost CPU
+CONFIG SET notify-keyspace-events ""
+
+# --- Client-side caching (RESP3 tracking): server tells the client when cached keys change.
+# Interactive demo:  docker exec -it redis redis-cli -3
+#   CLIENT TRACKING ON
+#   GET watched:key            (client caches it)
+#   (other terminal) SET watched:key v3
+#   -> this client receives an "invalidate" push message for watched:key
+CLIENT ID
+CLIENT INFO

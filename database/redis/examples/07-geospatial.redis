@@ -1,0 +1,18 @@
+# ===== 07 Geospatial — store points, query by radius / box (stored as a sorted set) =====
+DEL geo:stores geo:nearby
+
+GEOADD geo:stores 77.5946 12.9716 "bangalore-mg-road" 77.6412 12.9784 "bangalore-indiranagar" 77.7499 12.9698 "bangalore-whitefield" 72.8777 19.0760 "mumbai-central"
+GEOPOS geo:stores bangalore-mg-road
+GEODIST geo:stores bangalore-mg-road bangalore-whitefield km
+GEOHASH geo:stores mumbai-central
+
+# --- Nearest stores within 10 km of a user's location, closest first
+GEOSEARCH geo:stores FROMLONLAT 77.6000 12.9750 BYRADIUS 10 km ASC WITHDIST WITHCOORD
+GEOSEARCH geo:stores FROMMEMBER bangalore-mg-road BYRADIUS 20 km ASC COUNT 2 WITHDIST
+GEOSEARCH geo:stores FROMLONLAT 77.6 12.97 BYBOX 400 400 km ASC
+GEOSEARCHSTORE geo:nearby geo:stores FROMLONLAT 77.6 12.97 BYRADIUS 50 km STOREDIST
+
+# --- It is a sorted set underneath: use Z* commands to list/remove
+ZRANGE geo:nearby 0 -1 WITHSCORES
+ZREM geo:stores mumbai-central
+TYPE geo:stores

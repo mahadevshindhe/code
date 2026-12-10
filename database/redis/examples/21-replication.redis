@@ -1,0 +1,18 @@
+# ===== 21 Replication — primary/replica, read scaling, durability of writes =====
+# Start the replica first:  docker compose --profile replication up -d
+# Run this file on the PRIMARY (container "redis"). Then check the replica:
+#   docker exec redis-replica redis-cli GET repl:demo        -> "written-on-primary"
+#   docker exec redis-replica redis-cli SET x 1              -> READONLY error (replicas are read-only)
+#   docker exec redis-replica redis-cli INFO replication     -> role:slave, master_link_status:up
+DEL repl:demo
+
+INFO replication
+ROLE
+SET repl:demo "written-on-primary"
+
+# --- WAIT: block until N replicas acknowledged the previous writes (timeout ms).
+# Returns the replica count. Replication is async: WAIT narrows, but does not remove, the data-loss window.
+WAIT 1 1000
+
+# --- WAITAOF: wait until writes are fsynced to the AOF locally (1) and on N replicas (0 here)
+WAITAOF 1 0 1000

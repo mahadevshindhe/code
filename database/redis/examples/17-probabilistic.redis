@@ -1,0 +1,38 @@
+# ===== 17 Probabilistic structures — tiny memory, approximate answers at huge scale =====
+DEL bf:usernames cf:sessions cms:clicks topk:products td:latency
+
+# --- Bloom filter: "definitely not present" or "probably present". Username taken? Seen URL?
+BF.RESERVE bf:usernames 0.001 1000000
+BF.ADD bf:usernames alice
+BF.MADD bf:usernames bob carol
+BF.EXISTS bf:usernames alice
+BF.MEXISTS bf:usernames bob zed
+BF.INFO bf:usernames
+
+# --- Cuckoo filter: like Bloom but supports DELETE
+CF.RESERVE cf:sessions 100000
+CF.ADD cf:sessions sess-1
+CF.ADDNX cf:sessions sess-1
+CF.EXISTS cf:sessions sess-1
+CF.DEL cf:sessions sess-1
+CF.EXISTS cf:sessions sess-1
+
+# --- Count-Min Sketch: approximate frequency per item
+CMS.INITBYPROB cms:clicks 0.001 0.01
+CMS.INCRBY cms:clicks /home 10 /pricing 3 /home 5
+CMS.QUERY cms:clicks /home /pricing /blog
+
+# --- Top-K: heavy hitters (trending products, hot keys)
+TOPK.RESERVE topk:products 3
+TOPK.ADD topk:products p1 p2 p3 p1 p4 p1 p2 p5
+TOPK.INCRBY topk:products p4 10
+TOPK.LIST topk:products WITHCOUNT
+TOPK.QUERY topk:products p4 p5
+
+# --- t-digest: percentiles over streams (p50/p95/p99 latency)
+TDIGEST.CREATE td:latency
+TDIGEST.ADD td:latency 12 15 11 18 250 14 13 16 19 900 12 17
+TDIGEST.QUANTILE td:latency 0.5 0.95 0.99
+TDIGEST.CDF td:latency 20
+TDIGEST.MIN td:latency
+TDIGEST.MAX td:latency

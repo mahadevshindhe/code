@@ -1,0 +1,60 @@
+# ===== 01 Strings & key management =====
+# Strings are binary-safe values up to 512 MB: text, numbers, JSON blobs, serialized objects.
+DEL user:1:name page:home:views price:btc config:theme greeting session:abc lock:x k1 k2 k3 temp:1 renamed:1
+
+# --- Basic set/get
+SET user:1:name "Alice"
+GET user:1:name
+STRLEN user:1:name
+APPEND user:1:name " Smith"
+GET user:1:name
+GETRANGE user:1:name 0 4
+SETRANGE user:1:name 0 "Ali"
+GET user:1:name
+
+# --- Conditional set: NX = only if absent, XX = only if present, GET = return old value
+SET config:theme "dark" NX
+SET config:theme "light" NX
+SET config:theme "light" XX GET
+GET config:theme
+
+# --- Multiple keys in one round trip
+MSET k1 "a" k2 "b" k3 "c"
+MGET k1 k2 k3 missing
+MSETNX k1 "x" k4 "y"
+
+# --- Atomic counters (no read-modify-write race)
+SET page:home:views 0
+INCR page:home:views
+INCRBY page:home:views 10
+DECR page:home:views
+DECRBY page:home:views 3
+INCRBYFLOAT price:btc 64250.75
+GET page:home:views
+
+# --- Expiry / TTL (seconds or ms; -1 = no expiry, -2 = key missing)
+SET session:abc "token-123" EX 60
+TTL session:abc
+PTTL session:abc
+EXPIRE session:abc 120
+TTL session:abc
+PERSIST session:abc
+TTL session:abc
+SET greeting "hi" PX 1500
+GETEX greeting EX 300
+GETDEL greeting
+EXISTS greeting
+
+# --- Key inspection
+TYPE user:1:name
+OBJECT ENCODING page:home:views
+OBJECT ENCODING user:1:name
+EXISTS user:1:name k1 nope
+SET temp:1 "x"
+RENAME temp:1 renamed:1
+COPY renamed:1 temp:1
+UNLINK temp:1 renamed:1
+
+# --- Iterate keys safely: SCAN (never KEYS * in production — it blocks the server)
+SCAN 0 MATCH k* COUNT 100
+SCAN 0 TYPE string COUNT 100

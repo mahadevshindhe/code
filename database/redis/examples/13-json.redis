@@ -1,0 +1,27 @@
+# ===== 13 JSON — native JSON documents with JSONPath (built into Redis 8) =====
+DEL product:1 product:2
+
+JSON.SET product:1 $ '{"name":"Wireless Mouse","price":25.5,"stock":120,"tags":["electronics","accessory"],"specs":{"dpi":1600,"wireless":true}}'
+JSON.GET product:1
+JSON.GET product:1 $.name $.price
+JSON.GET product:1 $.specs.dpi
+JSON.TYPE product:1 $.tags
+
+# --- Partial updates without rewriting the whole document
+JSON.SET product:1 $.price 22.99
+JSON.NUMINCRBY product:1 $.stock -3
+JSON.ARRAPPEND product:1 $.tags '"sale"'
+JSON.ARRLEN product:1 $.tags
+JSON.ARRINDEX product:1 $.tags '"accessory"'
+JSON.SET product:1 $.specs.color '"black"'
+JSON.TOGGLE product:1 $.specs.wireless
+JSON.OBJKEYS product:1 $.specs
+JSON.DEL product:1 $.specs.color
+JSON.MERGE product:1 $ '{"brand":"Acme","stock":null}'
+JSON.GET product:1
+
+# --- Multiple documents at once
+JSON.SET product:2 $ '{"name":"USB-C Cable","price":9.99,"stock":500,"tags":["electronics"]}'
+JSON.MGET product:1 product:2 $.name
+JSON.MSET product:1 $.stock 10 product:2 $.stock 20
+JSON.MGET product:1 product:2 $.stock

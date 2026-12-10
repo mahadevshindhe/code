@@ -1,0 +1,33 @@
+# ===== 16 Time series — metrics / IoT with retention, downsampling, labels =====
+DEL ts:temp:room1 ts:temp:room2 ts:temp:room1:avg_1h
+
+TS.CREATE ts:temp:room1 RETENTION 86400000 DUPLICATE_POLICY LAST LABELS sensor temp room room1 building hq
+TS.CREATE ts:temp:room2 RETENTION 86400000 LABELS sensor temp room room2 building hq
+
+# --- Downsampling rule: 1-hour averages into another series (compaction)
+TS.CREATE ts:temp:room1:avg_1h LABELS sensor temp room room1 agg avg_1h
+TS.CREATERULE ts:temp:room1 ts:temp:room1:avg_1h AGGREGATION avg 3600000
+
+# --- Write samples (timestamp in ms; * = server time)
+TS.ADD ts:temp:room1 1765360800000 21.5
+TS.ADD ts:temp:room1 1765362600000 22.1
+TS.ADD ts:temp:room1 1765364400000 23.0
+TS.ADD ts:temp:room1 1765366200000 22.4
+TS.ADD ts:temp:room1 1765368000000 21.9
+TS.MADD ts:temp:room2 1765360800000 19.0 ts:temp:room2 1765364400000 19.8
+TS.INCRBY ts:temp:room2 0.5 TIMESTAMP 1765368000000
+
+# --- Read
+TS.GET ts:temp:room1
+TS.RANGE ts:temp:room1 - +
+TS.RANGE ts:temp:room1 - + AGGREGATION max 3600000
+TS.REVRANGE ts:temp:room1 - + COUNT 2
+TS.RANGE ts:temp:room1 - + FILTER_BY_VALUE 22 30
+
+# --- Query many series by labels (like Prometheus selectors)
+TS.MGET FILTER sensor=temp building=hq
+TS.MRANGE - + AGGREGATION avg 3600000 FILTER sensor=temp room=(room1,room2)
+TS.MRANGE - + WITHLABELS FILTER room=room2
+TS.QUERYINDEX building=hq
+TS.RANGE ts:temp:room1:avg_1h - +
+TS.INFO ts:temp:room1

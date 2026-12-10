@@ -1,0 +1,43 @@
+# ===== 12 Application patterns — cache-aside, session, distributed lock, rate limiting, idempotency =====
+DEL cache:product:42 session:9f2c lock:order:1001 rl:fixed:u1:202612101200 rl:sliding:u1 idem:pay:abc123 tb:u1
+
+# --- Cache-aside: app reads cache; on miss reads DB then SET with TTL (TTL + jitter avoids stampedes)
+GET cache:product:42
+SET cache:product:42 "{\"id\":42,\"name\":\"Keyboard\",\"price\":49.9}" EX 300
+GET cache:product:42
+TTL cache:product:42
+# Invalidate on write (write-through would SET the new value instead)
+DEL cache:product:42
+
+# --- Session store: hash + sliding expiration (refresh TTL on each request)
+HSET session:9f2c user_id 1001 role admin csrf "x1y2"
+EXPIRE session:9f2c 1800
+HGET session:9f2c user_id
+EXPIRE session:9f2c 1800
+
+# --- Distributed lock: SET NX + TTL with a unique token; release only if you still own it
+SET lock:order:1001 "token-7f3a" NX PX 30000
+SET lock:order:1001 "token-other" NX PX 30000
+EVAL "if redis.call('GET', KEYS[1]) == ARGV[1] then return redis.call('DEL', KEYS[1]) else return 0 end" 1 lock:order:1001 token-other
+EVAL "if redis.call('GET', KEYS[1]) == ARGV[1] then return redis.call('DEL', KEYS[1]) else return 0 end" 1 lock:order:1001 token-7f3a
+# Redis 8.4+: compare-and-delete without Lua
+SET lock:order:1001 "token-7f3a" NX PX 30000
+DELEX lock:order:1001 IFEQ token-7f3a
+
+# --- Rate limit, fixed window: key per user per minute
+INCR rl:fixed:u1:202612101200
+EXPIRE rl:fixed:u1:202612101200 60 NX
+INCR rl:fixed:u1:202612101200
+# app rejects when the INCR result > limit
+
+# --- Rate limit, sliding window log: sorted set of request timestamps (ms); limit 3 per 60s
+EVAL "local now=tonumber(ARGV[1]) local win=tonumber(ARGV[2]) local lim=tonumber(ARGV[3]) redis.call('ZREMRANGEBYSCORE', KEYS[1], 0, now-win) if redis.call('ZCARD', KEYS[1]) < lim then redis.call('ZADD', KEYS[1], now, ARGV[4]) redis.call('PEXPIRE', KEYS[1], win) return 1 end return 0" 1 rl:sliding:u1 1765368000000 60000 3 req1
+EVAL "local now=tonumber(ARGV[1]) local win=tonumber(ARGV[2]) local lim=tonumber(ARGV[3]) redis.call('ZREMRANGEBYSCORE', KEYS[1], 0, now-win) if redis.call('ZCARD', KEYS[1]) < lim then redis.call('ZADD', KEYS[1], now, ARGV[4]) redis.call('PEXPIRE', KEYS[1], win) return 1 end return 0" 1 rl:sliding:u1 1765368001000 60000 3 req2
+EVAL "local now=tonumber(ARGV[1]) local win=tonumber(ARGV[2]) local lim=tonumber(ARGV[3]) redis.call('ZREMRANGEBYSCORE', KEYS[1], 0, now-win) if redis.call('ZCARD', KEYS[1]) < lim then redis.call('ZADD', KEYS[1], now, ARGV[4]) redis.call('PEXPIRE', KEYS[1], win) return 1 end return 0" 1 rl:sliding:u1 1765368002000 60000 3 req3
+EVAL "local now=tonumber(ARGV[1]) local win=tonumber(ARGV[2]) local lim=tonumber(ARGV[3]) redis.call('ZREMRANGEBYSCORE', KEYS[1], 0, now-win) if redis.call('ZCARD', KEYS[1]) < lim then redis.call('ZADD', KEYS[1], now, ARGV[4]) redis.call('PEXPIRE', KEYS[1], win) return 1 end return 0" 1 rl:sliding:u1 1765368003000 60000 3 req4
+
+# --- Idempotency key: first request wins, retries see the stored result
+SET idem:pay:abc123 "processing" NX EX 86400
+SET idem:pay:abc123 "processing" NX EX 86400
+SET idem:pay:abc123 "done:txn-555" XX KEEPTTL
+GET idem:pay:abc123

@@ -1,0 +1,60 @@
+# ===== 20 Operations — info, memory, persistence, eviction, slow log, latency =====
+
+# --- Server health
+PING
+INFO server
+INFO memory
+INFO persistence
+INFO stats
+INFO replication
+INFO keyspace
+DBSIZE
+TIME
+CLIENT LIST
+
+# --- Memory per key & encodings (small collections use compact listpack/intset)
+SET demo:str "hello"
+RPUSH demo:list a b c
+MEMORY USAGE demo:str
+MEMORY USAGE demo:list
+OBJECT ENCODING demo:list
+MEMORY STATS
+MEMORY DOCTOR
+
+# --- Eviction policy for cache use (allkeys-lru / allkeys-lfu) and memory cap
+CONFIG GET maxmemory
+CONFIG GET maxmemory-policy
+CONFIG SET maxmemory 256mb
+CONFIG SET maxmemory-policy allkeys-lfu
+CONFIG SET maxmemory 0
+CONFIG SET maxmemory-policy noeviction
+
+# --- Persistence: RDB snapshot + AOF (compose starts redis with appendonly yes)
+CONFIG GET appendonly
+CONFIG GET appendfsync
+CONFIG GET save
+BGSAVE
+LASTSAVE
+BGREWRITEAOF
+
+# --- Performance troubleshooting
+CONFIG SET slowlog-log-slower-than 0
+SET demo:str "slow-log me"
+SLOWLOG GET 3
+SLOWLOG RESET
+CONFIG SET slowlog-log-slower-than 10000
+CONFIG SET latency-monitor-threshold 100
+LATENCY LATEST
+COMMAND COUNT
+COMMAND DOCS GET
+
+# --- Big / hot keys: run from the host shell (scans with SCAN, safe in prod)
+#   docker exec -it redis redis-cli --bigkeys
+#   docker exec -it redis redis-cli --memkeys
+#   docker exec -it redis redis-cli --hotkeys      (needs maxmemory-policy *-lfu)
+#   docker exec -it redis redis-cli --latency
+#   docker exec -it redis redis-benchmark -q -n 100000 -t set,get
+
+DEL demo:str demo:list
+# FLUSHDB / FLUSHALL delete everything — never in production. Reset the lab with:
+#   docker exec redis redis-cli FLUSHALL

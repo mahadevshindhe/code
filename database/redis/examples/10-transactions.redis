@@ -1,0 +1,38 @@
+# ===== 10 Transactions — MULTI/EXEC and optimistic locking with WATCH =====
+DEL account:a account:b inventory:sku1
+
+SET account:a 100
+SET account:b 50
+
+# --- MULTI/EXEC: commands are queued, then run atomically (no other client runs in between)
+MULTI
+DECRBY account:a 30
+INCRBY account:b 30
+EXEC
+MGET account:a account:b
+
+# --- DISCARD drops the queued commands
+MULTI
+SET account:a 0
+DISCARD
+GET account:a
+
+# --- No rollback: a command that fails at runtime does NOT undo the others
+MULTI
+INCR account:a
+LPUSH account:a "oops"
+INCR account:b
+EXEC
+MGET account:a account:b
+
+# --- WATCH = optimistic lock (check-and-set). If a watched key changes before EXEC, EXEC returns nil.
+SET inventory:sku1 5
+WATCH inventory:sku1
+GET inventory:sku1
+MULTI
+DECR inventory:sku1
+EXEC
+# To see the abort: in another terminal run  SET inventory:sku1 99  between WATCH and EXEC.
+UNWATCH
+
+# For read-then-write logic with branches, prefer a Lua script (11-lua-functions.redis): atomic and one round trip.

@@ -1,0 +1,44 @@
+# ===== 05 Sorted sets — members ordered by score: leaderboards, priority queues, time indexes =====
+DEL lb:game pq:tasks events:by_time lb:week1 lb:week2 lb:total names
+
+# --- Leaderboard
+ZADD lb:game 1500 alice 1200 bob 1800 carol 900 dave
+ZINCRBY lb:game 400 bob
+ZREVRANGE lb:game 0 2 WITHSCORES
+ZRANGE lb:game 0 -1 REV WITHSCORES
+ZRANK lb:game bob
+ZREVRANK lb:game bob WITHSCORE
+ZSCORE lb:game carol
+ZMSCORE lb:game alice dave
+ZCARD lb:game
+ZCOUNT lb:game 1000 2000
+
+# --- Update flags: GT = only raise score, NX = only add new, CH = count changed
+ZADD lb:game GT CH 1000 alice
+ZADD lb:game GT CH 2000 alice
+ZADD lb:game NX 50 alice 50 eve
+
+# --- Range by score (e.g. time window with unix timestamps as scores)
+ZADD events:by_time 1700000000 evt:1 1700000600 evt:2 1700001200 evt:3 1700003600 evt:4
+ZRANGE events:by_time 1700000000 1700001200 BYSCORE
+ZRANGE events:by_time (1700000000 +inf BYSCORE LIMIT 0 2
+ZREMRANGEBYSCORE events:by_time -inf 1700000000
+ZRANGE events:by_time 0 -1 WITHSCORES
+
+# --- Priority queue: lowest score = highest priority
+ZADD pq:tasks 1 "critical-fix" 5 "refactor" 3 "feature"
+ZPOPMIN pq:tasks
+BZPOPMIN pq:tasks 1
+ZMPOP 1 pq:tasks MIN COUNT 5
+
+# --- Aggregate leaderboards (weekly -> total)
+ZADD lb:week1 10 alice 20 bob
+ZADD lb:week2 5 alice 30 carol
+ZUNIONSTORE lb:total 2 lb:week1 lb:week2 AGGREGATE SUM
+ZRANGE lb:total 0 -1 WITHSCORES
+ZINTER 2 lb:week1 lb:week2 WITHSCORES
+
+# --- Lexicographic ranges (all scores equal): autocomplete
+ZADD names 0 alice 0 alex 0 bob 0 alfred 0 carl
+ZRANGE names [al (am BYLEX
+ZLEXCOUNT names [a (b

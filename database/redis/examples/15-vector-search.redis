@@ -1,0 +1,30 @@
+# ===== 15 Vectors — semantic search / RAG / recommendations =====
+# Real embeddings come from a model (hundreds of dims); 3-dim toy vectors here so you can read them.
+DEL vset:docs vdoc:1 vdoc:2 vdoc:3 vdoc:4
+# First run prints "Index not found" here — expected.
+FT.DROPINDEX idx:vdocs
+
+# --- Option A: Vector Sets (Redis 8): a data type made for vectors, HNSW index built in
+VADD vset:docs VALUES 3 0.9 0.1 0.0 "doc:redis-caching" SETATTR '{"lang":"en","year":2025}'
+VADD vset:docs VALUES 3 0.8 0.2 0.1 "doc:redis-streams" SETATTR '{"lang":"en","year":2024}'
+VADD vset:docs VALUES 3 0.1 0.9 0.2 "doc:cooking-pasta" SETATTR '{"lang":"it","year":2023}'
+VADD vset:docs VALUES 3 0.0 0.2 0.9 "doc:football-news" SETATTR '{"lang":"en","year":2025}'
+VCARD vset:docs
+VDIM vset:docs
+VSIM vset:docs VALUES 3 0.85 0.15 0.05 COUNT 2 WITHSCORES
+VSIM vset:docs ELE "doc:redis-caching" COUNT 3 WITHSCORES
+VSIM vset:docs VALUES 3 0.85 0.15 0.05 COUNT 3 WITHSCORES FILTER ".year >= 2025"
+VGETATTR vset:docs "doc:cooking-pasta"
+VEMB vset:docs "doc:cooking-pasta"
+VREM vset:docs "doc:football-news"
+VINFO vset:docs
+
+# --- Option B: Query Engine vector field on JSON docs: vector KNN + metadata filters in one query
+JSON.SET vdoc:1 $ '{"title":"Redis caching guide","category":"tech","embedding":[0.9,0.1,0.0]}'
+JSON.SET vdoc:2 $ '{"title":"Redis streams intro","category":"tech","embedding":[0.8,0.2,0.1]}'
+JSON.SET vdoc:3 $ '{"title":"Pasta recipes","category":"food","embedding":[0.1,0.9,0.2]}'
+JSON.SET vdoc:4 $ '{"title":"Football weekly","category":"sport","embedding":[0.0,0.2,0.9]}'
+FT.CREATE idx:vdocs ON JSON PREFIX 1 vdoc: SCHEMA $.title AS title TEXT $.category AS category TAG $.embedding AS embedding VECTOR HNSW 6 TYPE FLOAT32 DIM 3 DISTANCE_METRIC COSINE
+# Query vectors must be sent as binary FLOAT32 bytes: here [0.85, 0.15, 0.05] little-endian
+FT.SEARCH idx:vdocs "*=>[KNN 2 @embedding $vec AS score]" PARAMS 2 vec "\x9a\x99\x59\x3f\x9a\x99\x19\x3e\xcd\xcc\x4c\x3d" SORTBY score RETURN 2 title score DIALECT 2
+FT.SEARCH idx:vdocs "(@category:{tech})=>[KNN 3 @embedding $vec AS score]" PARAMS 2 vec "\x9a\x99\x59\x3f\x9a\x99\x19\x3e\xcd\xcc\x4c\x3d" SORTBY score RETURN 2 title score DIALECT 2
