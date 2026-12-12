@@ -33,13 +33,13 @@ A hands-on learning path from system design fundamentals to designing whole syst
 - [x] [Back-of-the-Envelope Estimation](01-fundamentals/back-of-the-envelope-estimation): QPS, storage, bandwidth
 
 ### Module 02 – Networking and APIs → [`02-networking-and-apis`](02-networking-and-apis)
-- [ ] [HTTP / HTTPS / TLS](02-networking-and-apis/http-https-tls)
-- [ ] [DNS](02-networking-and-apis/dns)
-- [ ] [REST API Design](02-networking-and-apis/rest-api-design): resources, pagination, errors (RFC 9457)
-- [ ] [gRPC](02-networking-and-apis/grpc)
-- [ ] [GraphQL](02-networking-and-apis/graphql)
-- [ ] [WebSockets and SSE](02-networking-and-apis/websockets-and-sse)
-- [ ] [API Versioning](02-networking-and-apis/api-versioning)
+- [x] [HTTP / HTTPS / TLS](02-networking-and-apis/http-https-tls)
+- [x] [DNS](02-networking-and-apis/dns)
+- [x] [REST API Design](02-networking-and-apis/rest-api-design): resources, pagination, errors (RFC 9457)
+- [x] [gRPC](02-networking-and-apis/grpc)
+- [x] [GraphQL](02-networking-and-apis/graphql)
+- [x] [WebSockets and SSE](02-networking-and-apis/websockets-and-sse)
+- [x] [API Versioning](02-networking-and-apis/api-versioning)
 
 ### Module 03 – Load Balancing and Proxies → [`03-load-balancing-and-proxies`](03-load-balancing-and-proxies)
 - [ ] [Load Balancers](03-load-balancing-and-proxies/load-balancers): L4 vs L7, algorithms, health checks

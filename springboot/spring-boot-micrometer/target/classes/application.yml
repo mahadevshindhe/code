@@ -1,0 +1,64 @@
+spring:
+  application:
+    name: order-service
+
+management:
+  endpoints:
+    web:
+      exposure:
+        # never expose "*" in production; metrics endpoints leak topology
+        include: health,info,metrics,prometheus
+
+  metrics:
+    # common tags on EVERY meter: who/where emitted it
+    tags:
+      application: ${spring.application.name}
+      region: ${REGION:local}
+    distribution:
+      # aggregatable histogram buckets for latency percentiles in Prometheus (histogram_quantile)
+      percentiles-histogram:
+        http.server.requests: true
+        payment.charge: true
+      # explicit SLO buckets: "what fraction of requests finished under 100ms?"
+      slo:
+        http.server.requests: 50ms,100ms,250ms,500ms
+      minimum-expected-value:
+        http.server.requests: 5ms
+      maximum-expected-value:
+        http.server.requests: 2s
+
+  observations:
+    # turns on TimedAspect, CountedAspect and ObservedAspect (needs spring-boot-starter-aspectj)
+    annotations:
+      enabled: true
+    # low-cardinality key value added to every observation (metric tag + span attribute)
+    key-values:
+      team: orders
+
+  tracing:
+    sampling:
+      probability: ${TRACE_SAMPLING:1.0} # 100% for learning; 0.05-0.1 is typical in production
+    # NOTE: management.tracing.export.enabled=false disables the whole tracer in Boot 4
+    # (no spans, no traceId in logs). To run without a collector, switch off only the OTLP exporter below.
+
+  # spring-boot-starter-opentelemetry also brings micrometer-registry-otlp (push model);
+  # off by default so the app runs without a collector. Prometheus (pull) stays on.
+  otlp:
+    tracing:
+      export:
+        enabled: ${OTLP_TRACES_EXPORT:false} # true when a collector runs (see infra/compose.yaml)
+    metrics:
+      export:
+        enabled: ${OTLP_METRICS_EXPORT:false}
+        url: ${OTLP_METRICS_ENDPOINT:http://localhost:4318/v1/metrics}
+        step: 30s
+  logging:
+    export:
+      otlp:
+        enabled: false
+
+  opentelemetry:
+    tracing:
+      export:
+        otlp:
+          endpoint: ${OTLP_TRACES_ENDPOINT:http://localhost:4318/v1/traces}

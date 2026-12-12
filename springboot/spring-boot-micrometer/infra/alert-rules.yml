@@ -1,0 +1,47 @@
+# Example SLO alerts built only from the meters this app emits. See docs/07-architecture-playbook.md.
+groups:
+  - name: order-service-slo
+    rules:
+      # Recording rule: availability SLI = non-5xx share of requests over 5m
+      - record: sli:http_availability:ratio_rate5m
+        expr: |
+          sum by (application) (rate(http_server_requests_seconds_count{status!~"5.."}[5m]))
+          /
+          sum by (application) (rate(http_server_requests_seconds_count[5m]))
+
+      # Latency SLI: share of requests faster than the 250ms SLO bucket (from management.metrics.distribution.slo)
+      - record: sli:http_latency_under_250ms:ratio_rate5m
+        expr: |
+          sum by (application) (rate(http_server_requests_seconds_bucket{le="0.25"}[5m]))
+          /
+          sum by (application) (rate(http_server_requests_seconds_count[5m]))
+
+      # Multi-window burn rate for a 99.9% availability SLO (error budget 0.1%)
+      - alert: OrderServiceErrorBudgetFastBurn
+        expr: |
+          (1 - sli:http_availability:ratio_rate5m) > (14.4 * 0.001)
+        for: 2m
+        labels:
+          severity: page
+        annotations:
+          summary: "order-service is burning its 30-day error budget 14x too fast"
+
+      # Business signal: payments declined above normal
+      - alert: PaymentDeclineRateHigh
+        expr: |
+          sum(rate(payment_charge_seconds_count{outcome="declined"}[10m]))
+          /
+          sum(rate(payment_charge_seconds_count[10m])) > 0.2
+        for: 10m
+        labels:
+          severity: ticket
+        annotations:
+          summary: "More than 20% of payments are declined"
+
+      # Saturation: report jobs stuck
+      - alert: ReportGenerationStuck
+        expr: orders_report_generation_seconds_max > 300
+        labels:
+          severity: ticket
+        annotations:
+          summary: "A report job has been running for over 5 minutes"

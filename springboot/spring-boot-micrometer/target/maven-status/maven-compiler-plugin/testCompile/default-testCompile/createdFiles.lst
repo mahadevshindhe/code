@@ -1,0 +1,5 @@
+com\example\micrometer\OrderApiIntegrationTest.class
+com\example\micrometer\payment\PaymentGatewayTest$1.class
+com\example\micrometer\payment\PaymentGatewayTest.class
+com\example\micrometer\basics\MeterBasicsTest.class
+com\example\micrometer\order\OrderServiceTest.class

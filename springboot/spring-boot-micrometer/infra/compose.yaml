@@ -1,0 +1,26 @@
+# Local observability stack for the order-service.
+#   docker compose -f infra/compose.yaml up -d
+# Then run the app with:  OTLP_TRACES_EXPORT=true  (and optionally OTLP_METRICS_EXPORT=true)
+services:
+  # Pull model: scrapes http://host.docker.internal:8080/actuator/prometheus every 15s
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./alert-rules.yml:/etc/prometheus/alert-rules.yml:ro
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --enable-feature=exemplar-storage
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  # Push model: OpenTelemetry collector + Tempo (traces) + Loki + Prometheus + Grafana in one image
+  # Grafana UI: http://localhost:3000 (admin/admin). OTLP HTTP: 4318, gRPC: 4317
+  otel-lgtm:
+    image: grafana/otel-lgtm:latest
+    ports:
+      - "3000:3000"
+      - "4317:4317"
+      - "4318:4318"

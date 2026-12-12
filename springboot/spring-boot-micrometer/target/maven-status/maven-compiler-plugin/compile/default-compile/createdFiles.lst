@@ -1,0 +1,15 @@
+com\example\micrometer\order\PlaceOrderRequest.class
+com\example\micrometer\order\OrderService.class
+com\example\micrometer\order\Order$Status.class
+com\example\micrometer\payment\SlowPaymentLoggingHandler.class
+com\example\micrometer\order\Order.class
+com\example\micrometer\payment\PaymentGateway.class
+com\example\micrometer\order\OrderController.class
+com\example\micrometer\order\OrderNotFoundException.class
+com\example\micrometer\payment\PaymentObservationConvention.class
+com\example\micrometer\inventory\InventoryController.class
+com\example\micrometer\payment\PaymentDeclinedException.class
+com\example\micrometer\inventory\InventoryMetrics.class
+com\example\micrometer\config\MetricsConfig.class
+com\example\micrometer\MicrometerApplication.class
+com\example\micrometer\payment\PaymentContext.class
