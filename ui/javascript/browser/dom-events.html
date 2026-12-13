@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DOM Events Lab</title></head>
+<body>
+  <h1>DOM event delegation lab</h1>
+  <button id="add">Add item</button>
+  <ul id="items"></ul>
+  <script type="module">
+    const list = document.querySelector("#items");
+    document.querySelector("#add").addEventListener("click", () => {
+      const item = document.createElement("li");
+      item.textContent = `Item ${list.children.length + 1}`;
+      list.append(item);
+    });
+
+    list.addEventListener("click", event => {
+      if (event.target.matches("li")) event.target.remove();
+    });
+  </script>
+</body>
+</html>

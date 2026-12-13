@@ -42,10 +42,10 @@ A hands-on learning path from system design fundamentals to designing whole syst
 - [x] [API Versioning](02-networking-and-apis/api-versioning)
 
 ### Module 03 – Load Balancing and Proxies → [`03-load-balancing-and-proxies`](03-load-balancing-and-proxies)
-- [ ] [Load Balancers](03-load-balancing-and-proxies/load-balancers): L4 vs L7, algorithms, health checks
-- [ ] [Reverse Proxy](03-load-balancing-and-proxies/reverse-proxy)
-- [ ] [Consistent Hashing](03-load-balancing-and-proxies/consistent-hashing)
-- [ ] [Service Discovery](03-load-balancing-and-proxies/service-discovery): Eureka, Consul, Kubernetes DNS
+- [x] [Load Balancers](03-load-balancing-and-proxies/load-balancers): L4 vs L7, algorithms, health checks
+- [x] [Reverse Proxy](03-load-balancing-and-proxies/reverse-proxy)
+- [x] [Consistent Hashing](03-load-balancing-and-proxies/consistent-hashing)
+- [x] [Service Discovery](03-load-balancing-and-proxies/service-discovery): Eureka, Consul, Kubernetes DNS
 
 ### Module 04 – Caching → [`04-caching`](04-caching)
 - [ ] [Caching Strategies](04-caching/caching-strategies): cache-aside, read/write-through, write-behind

@@ -1,0 +1,18 @@
+{
+  "name": "javascript-for-java-solution-architect",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Modern JavaScript learning path for experienced Java solution architects",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "examples": "node src/01-language-basics/variables-types.js && node src/03-functions/closures.js && node src/07-async/promises.js",
+    "test": "node --test",
+    "lint": "eslint ."
+  },
+  "devDependencies": {
+    "eslint": "^9.0.0"
+  }
+}
