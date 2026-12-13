@@ -1,0 +1,47 @@
+# Neo4j Community Edition for local learning.
+# Usage (PowerShell, from the repository root):
+#   Copy-Item .env.example .env      # then edit NEO4J_PASSWORD
+#   docker compose up -d
+#   docker compose ps
+#   docker compose logs -f neo4j
+#   docker compose down              # stop, KEEP data (named volumes survive)
+#   docker compose down -v           # stop and DELETE all data
+
+services:
+  neo4j:
+    image: neo4j:${NEO4J_VERSION:-5.26-community}
+    container_name: neo4j-learning
+    restart: unless-stopped
+    ports:
+      - "${NEO4J_HTTP_PORT:-7474}:7474"   # Neo4j Browser / HTTP API
+      - "${NEO4J_BOLT_PORT:-7687}:7687"   # Bolt protocol (Java driver, Spring Boot, cypher-shell)
+    environment:
+      # NEO4J_PASSWORD comes from .env (never committed). Minimum 8 characters.
+      NEO4J_AUTH: neo4j/${NEO4J_PASSWORD:?Set NEO4J_PASSWORD in .env (copy .env.example)}
+      # Memory sizing: keep heap modest and give the page cache room to hold the graph.
+      NEO4J_server_memory_heap_initial__size: 512m
+      NEO4J_server_memory_heap_max__size: 1G
+      NEO4J_server_memory_pagecache_size: 512m
+      # Allow LOAD CSV from the mounted import folder only (default, stated for clarity).
+      NEO4J_server_directories_import: /var/lib/neo4j/import
+      # Expose query logging for Lab 11 (Community logs slow queries over the threshold).
+      NEO4J_db_logs_query_enabled: INFO
+      NEO4J_db_logs_query_threshold: 500ms
+    volumes:
+      - neo4j-data:/data                         # the database files (persist across restarts)
+      - neo4j-logs:/logs
+      - ./import:/var/lib/neo4j/import           # CSV files for LOAD CSV (Lab 11); not :ro, the entrypoint chowns it
+      - ./scripts:/scripts:ro                    # init scripts for cypher-shell -f
+      - ./labs:/labs:ro                          # lab scripts for cypher-shell -f
+      - ./use-cases:/use-cases:ro                # use-case datasets
+    healthcheck:
+      # cypher-shell needs credentials; the HTTP endpoint is enough to know the server is up.
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:7474 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+volumes:
+  neo4j-data:
+  neo4j-logs:

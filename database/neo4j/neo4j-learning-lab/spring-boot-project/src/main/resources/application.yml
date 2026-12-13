@@ -1,0 +1,42 @@
+spring:
+  application:
+    name: customer-relationship-graph-service
+  # Reads NEO4J_PASSWORD (and friends) from the repository's .env file, the same file Docker Compose uses.
+  # Environment variables still win, so CI/production can inject secrets without the file.
+  config:
+    import: optional:file:../.env[.properties]
+  neo4j:
+    uri: ${NEO4J_URI:bolt://localhost:7687}
+    authentication:
+      username: ${NEO4J_USERNAME:neo4j}
+      password: ${NEO4J_PASSWORD}
+    pool:
+      # Driver connection pool. Size it to the number of concurrent request threads that hit Neo4j,
+      # not to CPU count. Tomcat defaults to 200 threads; most of them never hold a session at once.
+      max-connection-pool-size: 50
+      connection-acquisition-timeout: 30s
+      max-connection-lifetime: 1h
+      log-leaked-sessions: true
+  data:
+    neo4j:
+      database: ${NEO4J_DATABASE:neo4j}
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always   # shows the neo4j health indicator; restrict in production
+
+logging:
+  level:
+    com.learning.neo4j: INFO
+    # Set to DEBUG to see every Cypher statement SDN generates (great for Lab 08/09).
+    org.springframework.data.neo4j.cypher: INFO
