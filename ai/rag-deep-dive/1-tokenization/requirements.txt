@@ -1,0 +1,8 @@
+jupyter
+tiktoken>=0.7          # OpenAI BPE tokenizers (cl100k_base, o200k_base)
+transformers>=4.40     # AutoTokenizer: BERT WordPiece, T5 SentencePiece, embedding-model tokenizers
+tokenizers>=0.19       # Hugging Face fast Rust tokenizers (train your own BPE)
+sentencepiece>=0.2     # Unigram / BPE used by T5, Llama, multilingual models
+langchain-text-splitters>=0.3  # token-aware chunking
+rank-bm25>=0.2         # keyword retrieval (lexical tokenization matters here)
+nltk>=3.8              # stemming, stopwords, sentence splitting
