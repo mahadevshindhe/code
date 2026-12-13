@@ -1,0 +1,107 @@
+{
+    "$schema": "https://calm.finos.org/release/1.3/meta/calm.json",
+    "unique-id": "my-first-architecture",
+    "name": "My First Architecture",
+    "description": "A minimal architecture containing a single payment processing service",
+    "metadata": {
+        "owner": "Architecture Learning Team",
+        "version": "1.0.0",
+        "created": "2026-12-13",
+        "description": "Learning model of a credit card payment system: a customer, a payment service, its database, and the system that groups them",
+        "tags": ["learning", "payments", "demo"]
+    },
+    "nodes": [
+        {
+            "unique-id": "payment-processing-service",
+            "node-type": "service",
+            "name": "Payment Processing Service",
+            "description": "A payment processing service that handles credit card transactions",
+            "metadata": {
+                "tech-owner": "Payments Platform Team",
+                "repository": "https://github.com/example-org/payment-processing-service",
+                "deployment-type": "container",
+                "sla-tier": "tier-1"
+            },
+            "interfaces": [
+                {
+                    "unique-id": "payment-api",
+                    "protocol": "HTTPS",
+                    "host": "api.example.com",
+                    "port": 443,
+                    "path": "/api/v1"
+                }
+            ]
+        },
+        {
+            "unique-id": "payment-database",
+            "node-type": "database",
+            "name": "Payment Database",
+            "description": "Stores payment transaction records for the payment processing service",
+            "interfaces": [
+                {
+                    "unique-id": "payment-database-jdbc",
+                    "protocol": "JDBC",
+                    "host": "db.example.com",
+                    "port": 5432,
+                    "database": "payments"
+                }
+            ]
+        },
+        {
+            "unique-id": "customer",
+            "node-type": "actor",
+            "name": "Customer",
+            "description": "An end user who pays for goods or services with a credit card"
+        },
+        {
+            "unique-id": "payment-system",
+            "node-type": "system",
+            "name": "Payment System",
+            "description": "The overall payment platform that processes and records credit card transactions"
+        }
+    ],
+    "relationships": [
+        {
+            "unique-id": "payment-service-to-payment-database",
+            "description": "Reads and writes payment transaction records in",
+            "relationship-type": {
+                "connects": {
+                    "source": {
+                        "node": "payment-processing-service",
+                        "interfaces": ["payment-api"]
+                    },
+                    "destination": {
+                        "node": "payment-database",
+                        "interfaces": ["payment-database-jdbc"]
+                    }
+                }
+            },
+            "protocol": "JDBC",
+            "metadata": {
+                "latency-sla": "< 50ms p95",
+                "monitoring": true,
+                "circuit-breaker": true
+            }
+        },
+        {
+            "unique-id": "customer-interacts-with-payment-service",
+            "description": "Submits credit card payments using",
+            "relationship-type": {
+                "interacts": {
+                    "actor": "customer",
+                    "nodes": ["payment-processing-service"]
+                }
+            }
+        },
+        {
+            "unique-id": "payment-system-composed-of-service-and-database",
+            "description": "Is made up of the payment processing service and its database",
+            "relationship-type": {
+                "composed-of": {
+                    "container": "payment-system",
+                    "nodes": ["payment-processing-service", "payment-database"]
+                }
+            }
+        }
+    ]
+}

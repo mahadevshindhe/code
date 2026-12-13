@@ -1,0 +1,37 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://calm.example.com/interfaces/rest-api-interface.json",
+    "title": "REST API Interface",
+    "description": "Standard configuration for a REST API interface exposed by a CALM node",
+    "type": "object",
+    "properties": {
+        "host": {
+            "type": "string",
+            "description": "Hostname the API is served from, e.g. api.example.com"
+        },
+        "port": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 65535,
+            "description": "TCP port the API listens on"
+        },
+        "basePath": {
+            "type": "string",
+            "description": "Base path prefixed to every endpoint, e.g. /api/v1"
+        },
+        "authentication": {
+            "enum": ["OAuth2", "API-Key", "None"],
+            "description": "Authentication scheme callers must use"
+        },
+        "description": {
+            "type": "string",
+            "description": "Human-readable summary of what the API offers"
+        },
+        "version": {
+            "type": "string",
+            "description": "API version, e.g. 1.0.0"
+        }
+    },
+    "required": ["host", "port", "basePath", "authentication"],
+    "additionalProperties": false
+}

@@ -1,0 +1,395 @@
+{
+    "$schema": "https://calm.finos.org/release/1.3/meta/calm.json",
+    "unique-id": "ecommerce-platform",
+    "name": "E-Commerce Platform",
+    "description": "Order processing for an online store: customers place orders, stock is reserved, and payments are taken through a set of microservices behind an API gateway",
+    "metadata": {
+        "owner": "architecture-team@example.com",
+        "version": "1.0.0",
+        "created": "2026-12-13",
+        "description": "E-commerce order processing platform",
+        "tags": ["ecommerce", "microservices", "orders"]
+    },
+    "nodes": [
+        {
+            "unique-id": "customer",
+            "node-type": "actor",
+            "name": "Customer",
+            "description": "A shopper who browses products and places orders",
+            "metadata": {
+                "owner": "Customer Experience Team",
+                "access-level": "public",
+                "authentication": "OAuth2"
+            }
+        },
+        {
+            "unique-id": "admin",
+            "node-type": "actor",
+            "name": "Admin",
+            "description": "Internal staff member who manages inventory and reviews orders",
+            "metadata": {
+                "owner": "Store Operations Team",
+                "access-level": "internal",
+                "authentication": "SSO"
+            }
+        },
+        {
+            "unique-id": "api-gateway",
+            "node-type": "service",
+            "name": "API Gateway",
+            "description": "Single entry point that authenticates requests and routes them to the backend services",
+            "interfaces": [
+                {
+                    "unique-id": "api-gateway-https",
+                    "protocol": "HTTPS",
+                    "host": "api.shop.example.com",
+                    "port": 443,
+                    "path": "/api/v1"
+                }
+            ],
+            "metadata": {
+                "owner": "Platform Team",
+                "repository": "https://github.com/example-org/api-gateway",
+                "deployment-type": "container",
+                "sla-tier": "tier-1"
+            }
+        },
+        {
+            "unique-id": "order-service",
+            "node-type": "service",
+            "name": "Order Service",
+            "description": "Creates and tracks customer orders, coordinating stock reservation and payment",
+            "interfaces": [
+                {
+                    "unique-id": "order-service-api",
+                    "protocol": "HTTPS",
+                    "host": "orders.internal.example.com",
+                    "port": 8443,
+                    "path": "/orders"
+                }
+            ],
+            "metadata": {
+                "owner": "Orders Team",
+                "repository": "https://github.com/example-org/order-service",
+                "deployment-type": "container",
+                "sla-tier": "tier-1"
+            }
+        },
+        {
+            "unique-id": "inventory-service",
+            "node-type": "service",
+            "name": "Inventory Service",
+            "description": "Tracks stock levels and reserves items for pending orders",
+            "interfaces": [
+                {
+                    "unique-id": "inventory-service-api",
+                    "protocol": "HTTPS",
+                    "host": "inventory.internal.example.com",
+                    "port": 8443,
+                    "path": "/inventory"
+                }
+            ],
+            "metadata": {
+                "owner": "Inventory Team",
+                "repository": "https://github.com/example-org/inventory-service",
+                "deployment-type": "container",
+                "sla-tier": "tier-2"
+            }
+        },
+        {
+            "unique-id": "payment-service",
+            "node-type": "service",
+            "name": "Payment Service",
+            "description": "Authorizes and captures card payments for orders",
+            "interfaces": [
+                {
+                    "unique-id": "payment-service-api",
+                    "protocol": "HTTPS",
+                    "host": "payments.internal.example.com",
+                    "port": 8443,
+                    "path": "/payments"
+                }
+            ],
+            "metadata": {
+                "owner": "Payments Team",
+                "repository": "https://github.com/example-org/payment-service",
+                "deployment-type": "container",
+                "sla-tier": "tier-1"
+            }
+        },
+        {
+            "unique-id": "order-database",
+            "node-type": "database",
+            "name": "Order Database",
+            "description": "Stores orders, order lines and order status history",
+            "interfaces": [
+                {
+                    "unique-id": "order-database-jdbc",
+                    "protocol": "JDBC",
+                    "host": "orders-db.internal.example.com",
+                    "port": 5432,
+                    "database": "orders"
+                }
+            ],
+            "metadata": {
+                "owner": "Orders Team",
+                "engine": "PostgreSQL",
+                "deployment-type": "managed-database",
+                "backup": "daily snapshots, 30-day retention"
+            }
+        },
+        {
+            "unique-id": "inventory-database",
+            "node-type": "database",
+            "name": "Inventory Database",
+            "description": "Stores products, stock levels and reservations",
+            "interfaces": [
+                {
+                    "unique-id": "inventory-database-jdbc",
+                    "protocol": "JDBC",
+                    "host": "inventory-db.internal.example.com",
+                    "port": 5432,
+                    "database": "inventory"
+                }
+            ],
+            "metadata": {
+                "owner": "Inventory Team",
+                "engine": "PostgreSQL",
+                "deployment-type": "managed-database",
+                "backup": "daily snapshots, 30-day retention"
+            }
+        },
+        {
+            "unique-id": "payment-database",
+            "node-type": "database",
+            "name": "Payment Database",
+            "description": "Ledger of payment authorizations, captures and refunds for audit and reconciliation",
+            "interfaces": [
+                {
+                    "unique-id": "payment-database-jdbc",
+                    "protocol": "JDBC",
+                    "host": "payments-db.internal.example.com",
+                    "port": 5432,
+                    "database": "payments"
+                }
+            ],
+            "metadata": {
+                "owner": "Payments Team",
+                "engine": "PostgreSQL",
+                "deployment-type": "managed-database",
+                "backup": "daily snapshots, 7-year retention"
+            }
+        },
+        {
+            "unique-id": "payment-provider",
+            "node-type": "system",
+            "name": "External Payment Provider",
+            "description": "Third-party card processor that authorizes and settles card payments",
+            "interfaces": [
+                {
+                    "unique-id": "payment-provider-api",
+                    "protocol": "HTTPS",
+                    "host": "api.payment-provider.example.com",
+                    "port": 443,
+                    "path": "/v1/charges"
+                }
+            ],
+            "metadata": {
+                "owner": "Third party (vendor-managed)",
+                "contract-owner": "Payments Team",
+                "external": true
+            }
+        },
+        {
+            "unique-id": "ecommerce-system",
+            "node-type": "system",
+            "name": "E-Commerce Platform",
+            "description": "The order processing platform made up of the gateway, the backend services and their databases",
+            "metadata": {
+                "owner": "Platform Team",
+                "repository": "https://github.com/example-org/ecommerce-platform",
+                "deployment-type": "kubernetes",
+                "sla-tier": "tier-1"
+            }
+        }
+    ],
+    "relationships": [
+        {
+            "unique-id": "customer-uses-api-gateway",
+            "description": "Browses products and places orders through",
+            "relationship-type": {
+                "interacts": {
+                    "actor": "customer",
+                    "nodes": ["api-gateway"]
+                }
+            }
+        },
+        {
+            "unique-id": "admin-uses-api-gateway",
+            "description": "Manages inventory and reviews orders through",
+            "relationship-type": {
+                "interacts": {
+                    "actor": "admin",
+                    "nodes": ["api-gateway"]
+                }
+            }
+        },
+        {
+            "unique-id": "api-gateway-to-order-service",
+            "description": "Routes order requests to",
+            "relationship-type": {
+                "connects": {
+                    "source": { "node": "api-gateway" },
+                    "destination": { "node": "order-service", "interfaces": ["order-service-api"] }
+                }
+            },
+            "protocol": "HTTPS",
+            "metadata": {
+                "latency-sla": "< 200ms p95",
+                "timeout": "2s",
+                "monitoring": true,
+                "circuit-breaker": true
+            }
+        },
+        {
+            "unique-id": "api-gateway-to-inventory-service",
+            "description": "Routes product and stock requests to",
+            "relationship-type": {
+                "connects": {
+                    "source": { "node": "api-gateway" },
+                    "destination": { "node": "inventory-service", "interfaces": ["inventory-service-api"] }
+                }
+            },
+            "protocol": "HTTPS",
+            "metadata": {
+                "latency-sla": "< 150ms p95",
+                "timeout": "1s",
+                "monitoring": true,
+                "circuit-breaker": true
+            }
+        },
+        {
+            "unique-id": "order-service-to-inventory-service",
+            "description": "Reserves stock for new orders with",
+            "relationship-type": {
+                "connects": {
+                    "source": { "node": "order-service" },
+                    "destination": { "node": "inventory-service", "interfaces": ["inventory-service-api"] }
+                }
+            },
+            "protocol": "HTTPS",
+            "metadata": {
+                "latency-sla": "< 150ms p95",
+                "timeout": "1s",
+                "monitoring": true,
+                "circuit-breaker": true,
+                "consistency": "reservation must succeed before payment is requested"
+            }
+        },
+        {
+            "unique-id": "order-service-to-payment-service",
+            "description": "Requests payment authorization and capture from",
+            "relationship-type": {
+                "connects": {
+                    "source": { "node": "order-service" },
+                    "destination": { "node": "payment-service", "interfaces": ["payment-service-api"] }
+                }
+            },
+            "protocol": "HTTPS",
+            "metadata": {
+                "latency-sla": "< 500ms p95",
+                "timeout": "5s",
+                "monitoring": true,
+                "circuit-breaker": true,
+                "retry-policy": "no automatic retry; idempotency key required"
+            }
+        },
+        {
+            "unique-id": "payment-service-to-payment-provider",
+            "description": "Authorizes and captures card payments with",
+            "relationship-type": {
+                "connects": {
+                    "source": { "node": "payment-service" },
+                    "destination": { "node": "payment-provider", "interfaces": ["payment-provider-api"] }
+                }
+            },
+            "protocol": "HTTPS",
+            "metadata": {
+                "latency-sla": "< 400ms p95",
+                "timeout": "4s",
+                "monitoring": true,
+                "circuit-breaker": true,
+                "retry-policy": "no automatic retry; idempotency key required"
+            }
+        },
+        {
+            "unique-id": "payment-service-to-payment-database",
+            "description": "Records payment authorizations, captures and refunds in",
+            "relationship-type": {
+                "connects": {
+                    "source": { "node": "payment-service" },
+                    "destination": { "node": "payment-database", "interfaces": ["payment-database-jdbc"] }
+                }
+            },
+            "protocol": "JDBC",
+            "metadata": {
+                "latency-sla": "< 50ms p95",
+                "connection-pool-size": 20,
+                "monitoring": true,
+                "circuit-breaker": true
+            }
+        },
+        {
+            "unique-id": "order-service-to-order-database",
+            "description": "Reads and writes orders in",
+            "relationship-type": {
+                "connects": {
+                    "source": { "node": "order-service" },
+                    "destination": { "node": "order-database", "interfaces": ["order-database-jdbc"] }
+                }
+            },
+            "protocol": "JDBC",
+            "metadata": {
+                "latency-sla": "< 50ms p95",
+                "connection-pool-size": 20,
+                "monitoring": true,
+                "circuit-breaker": true
+            }
+        },
+        {
+            "unique-id": "inventory-service-to-inventory-database",
+            "description": "Reads and writes stock levels and reservations in",
+            "relationship-type": {
+                "connects": {
+                    "source": { "node": "inventory-service" },
+                    "destination": { "node": "inventory-database", "interfaces": ["inventory-database-jdbc"] }
+                }
+            },
+            "protocol": "JDBC",
+            "metadata": {
+                "latency-sla": "< 50ms p95",
+                "connection-pool-size": 20,
+                "monitoring": true,
+                "circuit-breaker": true
+            }
+        },
+        {
+            "unique-id": "ecommerce-system-composed-of",
+            "description": "Is made up of the gateway, backend services and their databases",
+            "relationship-type": {
+                "composed-of": {
+                    "container": "ecommerce-system",
+                    "nodes": [
+                        "api-gateway",
+                        "order-service",
+                        "inventory-service",
+                        "payment-service",
+                        "order-database",
+                        "inventory-database",
+                        "payment-database"
+                    ]
+                }
+            }
+        }
+    ]
+}
