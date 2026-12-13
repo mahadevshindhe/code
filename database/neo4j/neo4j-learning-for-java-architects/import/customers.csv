@@ -1,6 +1,0 @@
-id,name,email,city,friendIds
-c101,Liam,liam@example.com,Dublin,c102;c103
-c102,Mia,mia@example.com,Dublin,c101
-c103,Noah,noah@example.com,Cork,c101;c104
-c104,Olivia,olivia@example.com,Galway,c103
-c105,Paul,paul@example.com,Cork,
