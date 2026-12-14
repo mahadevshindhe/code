@@ -1,0 +1,43 @@
+# Lab 06: GTID source -> replica, plus an optional recovery server for point-in-time recovery.
+#   docker compose up -d                    (source :3308, replica :3309)
+#   ./setup-replication.sh
+#   docker compose --profile pitr up -d recovery   (recovery :3310, exercise 6.6)
+#   docker compose --profile pitr down -v   (reset)
+# read_only / super_read_only are set at runtime by the setup script: as startup flags they would
+# also block the image's own first-start initialisation.
+x-mysql: &mysql
+  image: mysql:8.4
+  environment:
+    MYSQL_ROOT_PASSWORD: root
+  healthcheck:
+    test: ["CMD", "mysqladmin", "ping", "-h127.0.0.1", "-uroot", "-proot", "--silent"]
+    interval: 3s
+    timeout: 3s
+    retries: 60
+
+services:
+  source:
+    <<: *mysql
+    container_name: mysql-source
+    hostname: source
+    ports: ["3308:3306"]
+    command: [--server-id=1, --log-bin=binlog, --binlog-format=ROW, --gtid-mode=ON,
+              --enforce-gtid-consistency=ON, --plugin-load-add=semisync_source.so]
+
+  replica:
+    <<: *mysql
+    container_name: mysql-replica
+    hostname: replica
+    ports: ["3309:3306"]
+    command: [--server-id=2, --log-bin=binlog, --binlog-format=ROW, --gtid-mode=ON,
+              --enforce-gtid-consistency=ON, --relay-log=relay-bin, --replica-parallel-workers=4,
+              --plugin-load-add=semisync_replica.so]
+
+  recovery:
+    <<: *mysql
+    container_name: mysql-recovery
+    hostname: recovery
+    profiles: [pitr]
+    ports: ["3310:3306"]
+    command: [--server-id=3, --log-bin=binlog, --binlog-format=ROW, --gtid-mode=ON,
+              --enforce-gtid-consistency=ON, --relay-log=relay-bin]

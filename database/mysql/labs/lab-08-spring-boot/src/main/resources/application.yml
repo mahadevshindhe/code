@@ -1,0 +1,34 @@
+# Runs against the lab compose server (labs/docker-compose.yml, port 3307) with `mvn spring-boot:run`.
+# Tests ignore the datasource below: Testcontainers' @ServiceConnection replaces it (topic 107).
+spring:
+  application.name: mysql-spring-lab
+  datasource:
+    url: jdbc:mysql://localhost:3307/shop_svc?createDatabaseIfNotExist=true&sslMode=REQUIRED&connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true&rewriteBatchedStatements=true
+    username: root
+    password: root
+    hikari:                                  # topic 99
+      pool-name: shop-pool
+      maximum-pool-size: 10
+      minimum-idle: 10                       # fixed-size pool
+      connection-timeout: 3000               # fail fast when the pool is exhausted
+      max-lifetime: 1740000                  # 29 min < MySQL wait_timeout and any LB idle timeout
+      keepalive-time: 300000
+      leak-detection-threshold: 20000
+      data-source-properties:
+        cachePrepStmts: true
+        prepStmtCacheSize: 250
+        prepStmtCacheSqlLimit: 2048
+        useLocalSessionState: true
+  jpa:
+    open-in-view: false                      # topic 95: never hold a connection for the whole HTTP request
+    hibernate.ddl-auto: validate             # topic 102: Flyway owns the schema
+    properties:
+      hibernate.jdbc.time_zone: UTC
+      hibernate.jdbc.batch_size: 50
+      hibernate.order_inserts: true
+      hibernate.order_updates: true
+      hibernate.generate_statistics: true    # lab only: lets tests count SQL statements (N+1, caching)
+  flyway:
+    enabled: true
+logging.level:
+  org.hibernate.engine.internal.StatisticalLoggingSessionEventListener: warn

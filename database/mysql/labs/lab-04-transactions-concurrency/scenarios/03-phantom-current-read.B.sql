@@ -1,0 +1,11 @@
+DO SLEEP(0.3);
+SET SESSION TRANSACTION ISOLATION LEVEL REPEATABLE READ;
+START TRANSACTION;
+SELECT 't=0.3 B snapshot count (expect 3)' AS step, COUNT(*) AS n FROM lab04.account WHERE balance >= 1000;
+DO SLEEP(1.2);
+SELECT 't=1.5 B snapshot count again (expect 3: no phantom)' AS step, COUNT(*) AS n FROM lab04.account WHERE balance >= 1000;
+SELECT 't=1.5 B locking read FOR SHARE (expect 4: current data)' AS step, COUNT(*) AS n FROM lab04.account WHERE balance >= 1000 FOR SHARE;
+UPDATE lab04.account SET owner = UPPER(owner) WHERE balance >= 1000;
+SELECT 't=1.5 B UPDATE touched (expect 4)' AS step, ROW_COUNT() AS n;
+SELECT 't=1.5 B snapshot count after own UPDATE (expect 4: own changes are visible)' AS step, COUNT(*) AS n FROM lab04.account WHERE balance >= 1000;
+ROLLBACK;

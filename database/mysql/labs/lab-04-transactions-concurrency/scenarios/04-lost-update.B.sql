@@ -1,0 +1,11 @@
+DO SLEEP(0.5);
+START TRANSACTION;
+SELECT balance FROM lab04.account WHERE id = 10 INTO @b;
+SELECT 't=0.5 B read balance' AS step, @b AS balance;
+DO SLEEP(1.5);
+UPDATE lab04.account SET balance = @b - 200 WHERE id = 10;
+COMMIT;
+SELECT 't=2 B final balance (expect 700, got 800: A''s update was LOST)' AS step, balance FROM lab04.account WHERE id = 10;
+DO SLEEP(1.5);
+UPDATE lab04.account SET balance = balance - 200 WHERE id = 10;
+SELECT 't=3.5 B atomic final balance (expect 700)' AS step, balance FROM lab04.account WHERE id = 10;

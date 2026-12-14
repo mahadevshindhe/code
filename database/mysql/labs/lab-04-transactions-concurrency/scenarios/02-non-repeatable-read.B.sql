@@ -1,0 +1,14 @@
+DO SLEEP(0.3);
+SET SESSION TRANSACTION ISOLATION LEVEL READ COMMITTED;
+START TRANSACTION;
+SELECT 't=0.3 B RC read 1 (expect 1000)' AS step, balance FROM lab04.account WHERE id = 10;
+DO SLEEP(1.2);
+SELECT 't=1.5 B RC read 2 (expect 500: non-repeatable)' AS step, balance FROM lab04.account WHERE id = 10;
+COMMIT;
+SET SESSION TRANSACTION ISOLATION LEVEL REPEATABLE READ;
+START TRANSACTION;
+SELECT 't=1.5 B RR read 1 (expect 500)' AS step, balance FROM lab04.account WHERE id = 10;
+DO SLEEP(2);
+SELECT 't=3.5 B RR read 2 (expect 500: same snapshot)' AS step, balance FROM lab04.account WHERE id = 10;
+COMMIT;
+SELECT 't=3.5 B after commit (expect 300)' AS step, balance FROM lab04.account WHERE id = 10;
