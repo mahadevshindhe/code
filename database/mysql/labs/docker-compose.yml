@@ -1,0 +1,47 @@
+# MySQL 8.4 lab server used by labs 01-05 and 07.
+#   docker compose up -d          (first start loads ~600k seed rows, give it ~1 minute)
+#   docker compose exec mysql mysql -uroot -proot shop
+#   docker compose down -v        (reset everything)
+# Settings are passed as flags, not a mounted my.cnf: MySQL ignores world-writable
+# config files, which is what Windows bind mounts look like inside the container.
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: mysql-lab
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: shop
+    ports:
+      - "${MYSQL_PORT:-3307}:3306"   # 3307 avoids clashing with a locally installed MySQL
+    command:
+      - --server-id=1
+      - --log-bin=binlog
+      - --binlog-format=ROW
+      - --gtid-mode=ON
+      - --enforce-gtid-consistency=ON
+      - --innodb-buffer-pool-size=512M
+      - --slow-query-log=ON
+      - --slow-query-log-file=/var/lib/mysql/slow.log
+      - --long-query-time=0.2
+      - --log-slow-extra=ON
+      - --innodb-print-all-deadlocks=ON
+      - --sql-require-primary-key=ON
+    volumes:
+      - ./shared:/docker-entrypoint-initdb.d:ro
+      - mysql-data:/var/lib/mysql
+      # keyring component for encryption at rest (lab 07). The keyring file must live OUTSIDE the datadir:
+      # the component loads during --initialize, and a file in /var/lib/mysql makes initialization abort.
+      # /var/lib/mysql-files is already owned by mysql in the image. Lab shortcut: in production keep keys
+      # off the database host (KMS / Vault / Oracle Key Vault).
+      - mysql-keyring:/var/lib/mysql-files
+      - ./config/mysqld.my:/usr/sbin/mysqld.my:ro
+      - ./config/component_keyring_file.cnf:/usr/lib64/mysql/plugin/component_keyring_file.cnf:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h127.0.0.1", "-uroot", "-proot", "--silent"]   # TCP: the init-time temp server has no network
+      interval: 5s
+      timeout: 3s
+      retries: 60
+
+volumes:
+  mysql-data:
+  mysql-keyring:

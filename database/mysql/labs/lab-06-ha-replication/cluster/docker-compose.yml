@@ -1,0 +1,45 @@
+# InnoDB Cluster (topics 69-71): 3 Group Replication nodes + MySQL Router.
+#   docker compose up -d && ./setup-cluster.sh
+#   Router: 6446 = read/write (primary), 6447 = read-only (secondaries), 6450 = read/write splitting
+#   docker compose down -v   (reset)
+x-node: &node
+  image: mysql:8.4
+  environment:
+    MYSQL_ROOT_PASSWORD: root
+  healthcheck:
+    test: ["CMD", "mysqladmin", "ping", "-h127.0.0.1", "-uroot", "-proot", "--silent"]
+    interval: 3s
+    timeout: 3s
+    retries: 60
+
+services:
+  node1:
+    <<: *node
+    container_name: ic-node1
+    hostname: node1
+    ports: ["3321:3306"]
+    command: [--server-id=1, --report-host=node1, --gtid-mode=ON, --enforce-gtid-consistency=ON]
+  node2:
+    <<: *node
+    container_name: ic-node2
+    hostname: node2
+    ports: ["3322:3306"]
+    command: [--server-id=2, --report-host=node2, --gtid-mode=ON, --enforce-gtid-consistency=ON]
+  node3:
+    <<: *node
+    container_name: ic-node3
+    hostname: node3
+    ports: ["3323:3306"]
+    command: [--server-id=3, --report-host=node3, --gtid-mode=ON, --enforce-gtid-consistency=ON]
+
+  router:
+    image: container-registry.oracle.com/mysql/community-router:8.4
+    container_name: ic-router
+    profiles: [router]          # start after the cluster exists: docker compose --profile router up -d router
+    environment:
+      MYSQL_HOST: node1
+      MYSQL_PORT: "3306"
+      MYSQL_USER: root
+      MYSQL_PASSWORD: root
+      MYSQL_INNODB_CLUSTER_MEMBERS: "3"
+    ports: ["6446:6446", "6447:6447", "6450:6450"]
