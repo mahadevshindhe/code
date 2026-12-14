@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.architect.enterprise</groupId>
+        <artifactId>corporate-parent</artifactId>
+        <version>${revision}</version>
+        <relativePath>../corporate-parent/pom.xml</relativePath>
+    </parent>
+
+    <artifactId>platform-bom</artifactId>
+    <packaging>pom</packaging>
+
+    <properties>
+        <jackson.version>2.18.2</jackson.version>
+        <slf4j.version>2.0.16</slf4j.version>
+        <junit.version>5.11.4</junit.version>
+    </properties>
+
+    <!-- Single Source of Truth for all approved enterprise dependency versions -->
+    <dependencyManagement>
+        <dependencies>
+            <!-- Internal Platform Modules -->
+            <dependency>
+                <groupId>com.architect.enterprise</groupId>
+                <artifactId>service-api</artifactId>
+                <version>${revision}</version>
+            </dependency>
+
+            <!-- Third-Party BOM Import -->
+            <dependency>
+                <groupId>com.fasterxml.jackson</groupId>
+                <artifactId>jackson-bom</artifactId>
+                <version>${jackson.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>org.junit</groupId>
+                <artifactId>junit-bom</artifactId>
+                <version>${junit.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+
+            <!-- Explicit Library Pins -->
+            <dependency>
+                <groupId>org.slf4j</groupId>
+                <artifactId>slf4j-api</artifactId>
+                <version>${slf4j.version}</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+</project>

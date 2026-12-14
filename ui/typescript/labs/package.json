@@ -1,0 +1,20 @@
+{
+  "name": "typescript-architect-labs",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "node --test \"lab-0[1-3]*/*.test.ts\" \"lab-05*/*.test.ts\" \"lab-06*/**/*.test.ts\"",
+    "lab04": "bash lab-04-tooling/solutions.sh",
+    "verify": "npm run typecheck && npm test && npm run lab04",
+    "start:lab06": "node lab-06-service/src/main.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "typescript": "7.0.2"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  }
+}
