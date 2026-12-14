@@ -1,0 +1,20 @@
+{
+  "compilerOptions": {
+    "target": "es2024",
+    "module": "nodenext",
+    "types": [],
+    "strict": true,
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    "erasableSyntaxOnly": true,
+    "rewriteRelativeImportExtensions": true,  // source imports './money.ts', emitted JS imports './money.js'
+    "declaration": true,
+    "declarationMap": true,
+    "isolatedDeclarations": true,             // exports need explicit types (topic 31)
+    "composite": true,                        // enables tsc --build and incremental (topic 32)
+    "sourceMap": true,
+    "rootDir": "src",
+    "outDir": "dist"
+  },
+  "include": ["src"]
+}

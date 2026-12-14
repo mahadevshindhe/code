@@ -1,0 +1,21 @@
+{
+  // The baseline from docs topic 28, plus noEmit: Node runs the labs by stripping types,
+  // and this config is only the type check.
+  "compilerOptions": {
+    "target": "es2024",
+    "module": "nodenext",
+    "types": ["node"],
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    "erasableSyntaxOnly": true,
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "skipLibCheck": true
+  },
+  "include": ["shared", "lab-01-*", "lab-02-*", "lab-03-*", "lab-05-*", "lab-06-*"]
+}

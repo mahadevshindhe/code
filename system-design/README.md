@@ -48,11 +48,11 @@ A hands-on learning path from system design fundamentals to designing whole syst
 - [x] [Service Discovery](03-load-balancing-and-proxies/service-discovery): Eureka, Consul, Kubernetes DNS
 
 ### Module 04 – Caching → [`04-caching`](04-caching)
-- [ ] [Caching Strategies](04-caching/caching-strategies): cache-aside, read/write-through, write-behind
-- [ ] [Cache Eviction Policies](04-caching/cache-eviction-policies): LRU, LFU, TTL
-- [ ] [Distributed Cache with Redis](04-caching/distributed-cache-redis)
-- [ ] [CDN](04-caching/cdn)
-- [ ] [Spring Cache Abstraction](04-caching/spring-cache-abstraction): Caffeine plus Redis
+- [x] [Caching Strategies](04-caching/caching-strategies): cache-aside, read/write-through, write-behind
+- [x] [Cache Eviction Policies](04-caching/cache-eviction-policies): LRU, LFU, TTL
+- [x] [Distributed Cache with Redis](04-caching/distributed-cache-redis)
+- [x] [CDN](04-caching/cdn)
+- [x] [Spring Cache Abstraction](04-caching/spring-cache-abstraction): Caffeine plus Redis
 
 ### Module 05 – Databases → [`05-databases`](05-databases)
 - [ ] [SQL vs NoSQL](05-databases/sql-vs-nosql)
