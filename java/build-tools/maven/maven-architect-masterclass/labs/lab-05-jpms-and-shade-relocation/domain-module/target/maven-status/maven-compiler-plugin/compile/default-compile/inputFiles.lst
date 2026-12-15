@@ -1,0 +1,3 @@
+C:\Users\taram\Downloads\code\java\build-tools\maven\maven-architect-masterclass\labs\lab-05-jpms-and-shade-relocation\domain-module\src\main\java\com\architect\jpms\api\LedgerService.java
+C:\Users\taram\Downloads\code\java\build-tools\maven\maven-architect-masterclass\labs\lab-05-jpms-and-shade-relocation\domain-module\src\main\java\com\architect\jpms\internal\LedgerEngine.java
+C:\Users\taram\Downloads\code\java\build-tools\maven\maven-architect-masterclass\labs\lab-05-jpms-and-shade-relocation\domain-module\src\main\java\module-info.java

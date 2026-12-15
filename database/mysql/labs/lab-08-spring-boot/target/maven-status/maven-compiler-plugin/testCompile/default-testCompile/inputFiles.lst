@@ -1,0 +1,17 @@
+C:\Users\taram\Downloads\code\database\mysql\labs\lab-08-spring-boot\src\test\java\com\example\shop\AbstractMySqlIT.java
+C:\Users\taram\Downloads\code\database\mysql\labs\lab-08-spring-boot\src\test\java\com\example\shop\BatchInsertTest.java
+C:\Users\taram\Downloads\code\database\mysql\labs\lab-08-spring-boot\src\test\java\com\example\shop\CachingTest.java
+C:\Users\taram\Downloads\code\database\mysql\labs\lab-08-spring-boot\src\test\java\com\example\shop\CqrsProjectionTest.java
+C:\Users\taram\Downloads\code\database\mysql\labs\lab-08-spring-boot\src\test\java\com\example\shop\DatabasePerServiceTest.java
+C:\Users\taram\Downloads\code\database\mysql\labs\lab-08-spring-boot\src\test\java\com\example\shop\DeadlockRetryTest.java
+C:\Users\taram\Downloads\code\database\mysql\labs\lab-08-spring-boot\src\test\java\com\example\shop\FlywayAndMappingTest.java
+C:\Users\taram\Downloads\code\database\mysql\labs\lab-08-spring-boot\src\test\java\com\example\shop\HikariPoolTest.java
+C:\Users\taram\Downloads\code\database\mysql\labs\lab-08-spring-boot\src\test\java\com\example\shop\IsolationLevelTest.java
+C:\Users\taram\Downloads\code\database\mysql\labs\lab-08-spring-boot\src\test\java\com\example\shop\JdbcBasicsTest.java
+C:\Users\taram\Downloads\code\database\mysql\labs\lab-08-spring-boot\src\test\java\com\example\shop\KeysetPaginationTest.java
+C:\Users\taram\Downloads\code\database\mysql\labs\lab-08-spring-boot\src\test\java\com\example\shop\LoadTest.java
+C:\Users\taram\Downloads\code\database\mysql\labs\lab-08-spring-boot\src\test\java\com\example\shop\LockingStrategiesTest.java
+C:\Users\taram\Downloads\code\database\mysql\labs\lab-08-spring-boot\src\test\java\com\example\shop\NPlusOneTest.java
+C:\Users\taram\Downloads\code\database\mysql\labs\lab-08-spring-boot\src\test\java\com\example\shop\OutboxTest.java
+C:\Users\taram\Downloads\code\database\mysql\labs\lab-08-spring-boot\src\test\java\com\example\shop\SagaTest.java
+C:\Users\taram\Downloads\code\database\mysql\labs\lab-08-spring-boot\src\test\java\com\example\shop\TransactionPropagationTest.java
