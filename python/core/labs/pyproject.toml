@@ -1,0 +1,13 @@
+[project]
+name = "pylabs"
+version = "1.0.0"
+description = "Advanced Python coding labs with reference solutions and pytest suites"
+requires-python = ">=3.12"
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "mypy>=1.10"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"
