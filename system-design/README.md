@@ -65,12 +65,12 @@ A hands-on learning path from system design fundamentals to designing whole syst
 - [ ] [Polyglot Persistence](05-databases/polyglot-persistence)
 
 ### Module 06 – Messaging and Streaming → [`06-messaging-and-streaming`](06-messaging-and-streaming)
-- [ ] [Message Queues](06-messaging-and-streaming/message-queues): point-to-point vs pub/sub
-- [ ] [Apache Kafka](06-messaging-and-streaming/kafka): partitions, consumer groups, retention
-- [ ] [RabbitMQ](06-messaging-and-streaming/rabbitmq)
-- [ ] [Event-Driven Architecture](06-messaging-and-streaming/event-driven-architecture)
-- [ ] [Delivery Semantics](06-messaging-and-streaming/delivery-semantics): at-most/at-least/exactly-once
-- [ ] [Transactional Outbox](06-messaging-and-streaming/transactional-outbox)
+- [x] [Message Queues](06-messaging-and-streaming/message-queues): point-to-point vs pub/sub
+- [x] [Apache Kafka](06-messaging-and-streaming/kafka): partitions, consumer groups, retention
+- [x] [RabbitMQ](06-messaging-and-streaming/rabbitmq)
+- [x] [Event-Driven Architecture](06-messaging-and-streaming/event-driven-architecture)
+- [x] [Delivery Semantics](06-messaging-and-streaming/delivery-semantics): at-most/at-least/exactly-once
+- [x] [Transactional Outbox](06-messaging-and-streaming/transactional-outbox)
 
 ### Module 07 – Distributed Systems → [`07-distributed-systems`](07-distributed-systems)
 - [ ] [Consensus (Raft)](07-distributed-systems/consensus-raft)
