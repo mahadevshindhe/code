@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Must be at the classpath root. Tika 1.x and 2.x looked under org/apache/tika/mime instead. -->
+<mime-info>
+  <mime-type type="text/x-front-matter">
+    <_comment>Text with a key: value header between two --- lines</_comment>
+    <magic priority="60">
+      <match value="---\n" type="string" offset="0"/>
+    </magic>
+    <!-- Not *.fm: FrameMaker owns it, and a duplicate glob stops every Tika class from loading. -->
+    <glob pattern="*.frontmatter"/>
+    <sub-class-of type="text/plain"/>
+  </mime-type>
+</mime-info>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Must be at the classpath root. Tika 1.x and 2.x looked under org/apache/tika/mime instead. -->
+<mime-info>
+  <mime-type type="application/x-sleepy">
+    <glob pattern="*.sleepy"/>
+    <sub-class-of type="text/plain"/>
+  </mime-type>
+</mime-info>

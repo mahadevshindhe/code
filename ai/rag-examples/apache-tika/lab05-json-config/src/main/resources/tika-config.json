@@ -1,0 +1,19 @@
+{
+  "parsers": [
+    "default-parser",
+    { "pdf-parser": { "maxPages": 1 } }
+  ],
+  "detectors": [
+    "default-detector"
+  ],
+  "content-handler-factory": {
+    "basic-content-handler-factory": {
+      "type": "BODY",
+      "writeLimit": 100000
+    }
+  },
+  "parse-context": {
+    "embedded-limits": { "maxDepth": 2, "maxCount": 50 },
+    "timeout-limits": { "totalTaskTimeoutMillis": 60000, "progressTimeoutMillis": 20000 }
+  }
+}
