@@ -1,0 +1,109 @@
+/*
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
+ */
+package org.springframework.batch.samples.jpa;
+
+import java.math.BigDecimal;
+
+import javax.sql.DataSource;
+import jakarta.persistence.EntityManagerFactory;
+
+import org.springframework.batch.core.job.Job;
+import org.springframework.batch.core.configuration.annotation.EnableBatchProcessing;
+import org.springframework.batch.core.configuration.annotation.EnableJdbcJobRepository;
+import org.springframework.batch.core.configuration.annotation.StepScope;
+import org.springframework.batch.core.job.builder.JobBuilder;
+import org.springframework.batch.core.repository.JobRepository;
+import org.springframework.batch.core.step.builder.StepBuilder;
+import org.springframework.batch.infrastructure.item.data.RepositoryItemReader;
+import org.springframework.batch.infrastructure.item.data.RepositoryItemWriter;
+import org.springframework.batch.infrastructure.item.data.builder.RepositoryItemReaderBuilder;
+import org.springframework.batch.infrastructure.item.data.builder.RepositoryItemWriterBuilder;
+import org.springframework.batch.samples.common.DataSourceConfiguration;
+import org.springframework.batch.samples.domain.trade.CustomerCredit;
+import org.springframework.batch.samples.domain.trade.internal.CustomerCreditIncreaseProcessor;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Import;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
+import org.springframework.orm.jpa.JpaTransactionManager;
+import org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean;
+import org.springframework.orm.jpa.persistenceunit.DefaultPersistenceUnitManager;
+import org.springframework.orm.jpa.persistenceunit.PersistenceUnitManager;
+import org.springframework.orm.jpa.vendor.HibernateJpaVendorAdapter;
+import org.springframework.transaction.annotation.Isolation;
+
+/**
+ * Hibernate JPA dialect does not support custom tx isolation levels => overwrite with
+ * ISOLATION_DEFAULT.
+ *
+ * @author Mahmoud Ben Hassine
+ */
+@Configuration
+@Import(DataSourceConfiguration.class)
+@EnableBatchProcessing
+@EnableJdbcJobRepository(isolationLevelForCreate = Isolation.DEFAULT, transactionManagerRef = "jpaTransactionManager")
+@EnableJpaRepositories(basePackages = "org.springframework.batch.samples.jpa")
+public class JpaRepositoryJobConfiguration {
+
+	@Bean
+	@StepScope
+	public RepositoryItemReader<CustomerCredit> itemReader(@Value("#{jobParameters['credit']}") Double credit,
+			CustomerCreditPagingAndSortingRepository repository) {
+		return new RepositoryItemReaderBuilder<CustomerCredit>().name("itemReader")
+			.pageSize(2)
+			.methodName("findByCreditGreaterThan")
+			.repository(repository)
+			.arguments(BigDecimal.valueOf(credit))
+			.sort(Sort.by(Sort.Direction.ASC, "id"))
+			.build();
+	}
+
+	@Bean
+	public RepositoryItemWriter<CustomerCredit> itemWriter(CustomerCreditCrudRepository repository) {
+		return new RepositoryItemWriterBuilder<CustomerCredit>().repository(repository).methodName("save").build();
+	}
+
+	@Bean
+	public Job job(JobRepository jobRepository, JpaTransactionManager jpaTransactionManager,
+			RepositoryItemReader<CustomerCredit> itemReader, RepositoryItemWriter<CustomerCredit> itemWriter) {
+		return new JobBuilder("ioSampleJob", jobRepository)
+			.start(new StepBuilder("step1", jobRepository).<CustomerCredit, CustomerCredit>chunk(2)
+				.transactionManager(jpaTransactionManager)
+				.reader(itemReader)
+				.processor(new CustomerCreditIncreaseProcessor())
+				.writer(itemWriter)
+				.build())
+			.build();
+	}
+
+	// Infrastructure beans
+
+	@Bean
+	public JpaTransactionManager jpaTransactionManager(EntityManagerFactory entityManagerFactory) {
+		return new JpaTransactionManager(entityManagerFactory);
+	}
+
+	@Bean
+	public EntityManagerFactory entityManagerFactory(PersistenceUnitManager persistenceUnitManager,
+			DataSource dataSource) {
+		LocalContainerEntityManagerFactoryBean factoryBean = new LocalContainerEntityManagerFactoryBean();
+		factoryBean.setDataSource(dataSource);
+		factoryBean.setPersistenceUnitManager(persistenceUnitManager);
+		factoryBean.setJpaVendorAdapter(new HibernateJpaVendorAdapter());
+		factoryBean.afterPropertiesSet();
+		return factoryBean.getObject();
+	}
+
+	@Bean
+	public PersistenceUnitManager persistenceUnitManager(DataSource dataSource) {
+		DefaultPersistenceUnitManager persistenceUnitManager = new DefaultPersistenceUnitManager();
+		persistenceUnitManager.setDefaultDataSource(dataSource);
+		persistenceUnitManager.afterPropertiesSet();
+		return persistenceUnitManager;
+	}
+
+}

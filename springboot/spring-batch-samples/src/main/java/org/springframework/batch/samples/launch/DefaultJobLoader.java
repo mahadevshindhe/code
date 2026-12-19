@@ -1,0 +1,96 @@
+/*
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
+ */
+
+package org.springframework.batch.samples.launch;
+
+import java.util.HashMap;
+import java.util.Map;
+
+import org.springframework.batch.core.job.Job;
+
+import org.jspecify.annotations.Nullable;
+import org.springframework.batch.core.configuration.JobRegistry;
+import org.springframework.beans.BeanWrapperImpl;
+import org.springframework.beans.BeansException;
+import org.springframework.beans.PropertyAccessorUtils;
+import org.springframework.context.ApplicationContext;
+import org.springframework.context.ApplicationContextAware;
+import org.springframework.context.support.ClassPathXmlApplicationContext;
+import org.springframework.util.Assert;
+
+public class DefaultJobLoader implements JobLoader, ApplicationContextAware {
+
+	private JobRegistry registry;
+
+	private ApplicationContext applicationContext;
+
+	private final Map<String, String> configurations = new HashMap<>();
+
+	@Override
+	public void setApplicationContext(ApplicationContext applicationContext) throws BeansException {
+		this.applicationContext = applicationContext;
+	}
+
+	public void setRegistry(JobRegistry registry) {
+		this.registry = registry;
+	}
+
+	@Override
+	public Map<String, String> getConfigurations() {
+		Map<String, String> result = new HashMap<>(configurations);
+		for (String jobName : registry.getJobNames()) {
+			Job configuration = registry.getJob(jobName);
+			if (configuration == null) {
+				throw new IllegalStateException("Registry could not locate job " + jobName);
+			}
+			String name = configuration.getName();
+			if (!configurations.containsKey(name)) {
+				result.put(name, "<unknown path>: " + configuration);
+			}
+		}
+		return result;
+	}
+
+	@Override
+	@SuppressWarnings("resource")
+	public void loadResource(String path) {
+		ClassPathXmlApplicationContext context = new ClassPathXmlApplicationContext(new String[] { path },
+				applicationContext);
+		String[] names = context.getBeanNamesForType(Job.class);
+		for (String name : names) {
+			configurations.put(name, path);
+		}
+	}
+
+	@Override
+	public @Nullable Object getJobConfiguration(String name) {
+		return registry.getJob(name);
+	}
+
+	@Override
+	public Object getProperty(String path) {
+		int index = PropertyAccessorUtils.getFirstNestedPropertySeparatorIndex(path);
+		BeanWrapperImpl wrapper = createBeanWrapper(path, index);
+		String key = path.substring(index + 1);
+		return wrapper.getPropertyValue(key);
+	}
+
+	@Override
+	public void setProperty(String path, String value) {
+		int index = PropertyAccessorUtils.getFirstNestedPropertySeparatorIndex(path);
+		BeanWrapperImpl wrapper = createBeanWrapper(path, index);
+		String key = path.substring(index + 1);
+		wrapper.setPropertyValue(key, value);
+	}
+
+	private BeanWrapperImpl createBeanWrapper(String path, int index) {
+		Assert.state(index > 0, "Path must be nested, e.g. bean.value");
+		String name = path.substring(0, index);
+		Object bean = getJobConfiguration(name);
+		Assert.notNull(bean, "No JobConfiguration exists with name=" + name);
+		return new BeanWrapperImpl(bean);
+	}
+
+}

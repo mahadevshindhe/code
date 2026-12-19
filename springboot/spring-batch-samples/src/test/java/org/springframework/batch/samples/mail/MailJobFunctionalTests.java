@@ -1,0 +1,114 @@
+/*
+ * Copyright and licensing information for this source code can be found in
+ * the NOTICE and LICENSE files distributed with this project.
+ */
+package org.springframework.batch.samples.mail;
+
+import java.util.Iterator;
+import java.util.List;
+
+import javax.sql.DataSource;
+
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import org.springframework.batch.core.ExitStatus;
+import org.springframework.batch.core.job.JobExecution;
+import org.springframework.batch.test.JobOperatorTestUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.mail.MailMessage;
+import org.springframework.mail.SimpleMailMessage;
+import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
+import org.springframework.test.jdbc.JdbcTestUtils;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+/**
+ * @author Dan Garrette
+ * @author Dave Syer
+ * @author Mahmoud Ben Hassine
+ * @author Glenn Renfro
+ * @since 2.1
+ */
+@SpringJUnitConfig(
+		locations = { "/org/springframework/batch/samples/mail/mailJob.xml", "/simple-job-launcher-context.xml" })
+class MailJobFunctionalTests {
+
+	private static final String email = "to@company.com";
+
+	private static final Object[] USER1 = new Object[] { 1, "George Washington", email };
+
+	private static final Object[] USER2_SKIP = new Object[] { 2, "John Adams", "FAILURE" };
+
+	private static final Object[] USER3 = new Object[] { 3, "Thomas Jefferson", email };
+
+	private static final Object[] USER4_SKIP = new Object[] { 4, "James Madison", "FAILURE" };
+
+	private static final Object[] USER5 = new Object[] { 5, "James Monroe", email };
+
+	private static final Object[] USER6 = new Object[] { 6, "John Quincy Adams", email };
+
+	private static final Object[] USER7 = new Object[] { 7, "Andrew Jackson", email };
+
+	private static final Object[] USER8 = new Object[] { 8, "Martin Van Buren", email };
+
+	private JdbcTemplate jdbcTemplate;
+
+	@Autowired
+	private JobOperatorTestUtils jobOperatorTestUtils;
+
+	@Autowired
+	private TestMailErrorHandler errorHandler;
+
+	@Autowired
+	private TestMailSender mailSender;
+
+	@Autowired
+	public void setDataSource(DataSource dataSource) {
+		jdbcTemplate = new JdbcTemplate(dataSource);
+	}
+
+	@BeforeEach
+	void before() {
+		mailSender.clear();
+		errorHandler.clear();
+		jdbcTemplate.update("create table USERS (ID INTEGER, NAME VARCHAR(40), EMAIL VARCHAR(20))");
+	}
+
+	@AfterEach
+	void after() {
+		JdbcTestUtils.dropTables(jdbcTemplate, "USERS");
+	}
+
+	@Test
+	void testLaunchJob() throws Exception {
+		this.createUsers(new Object[][] { USER1, USER2_SKIP, USER3, USER4_SKIP, USER5, USER6, USER7, USER8 });
+
+		JobExecution jobExecution = jobOperatorTestUtils.startJob();
+		assertEquals(ExitStatus.COMPLETED, jobExecution.getExitStatus());
+
+		List<SimpleMailMessage> receivedMessages = mailSender.getReceivedMessages();
+		assertEquals(6, receivedMessages.size());
+		Iterator<SimpleMailMessage> emailIter = receivedMessages.iterator();
+		for (Object[] record : new Object[][] { USER1, USER3, USER5, USER6, USER7, USER8 }) {
+			SimpleMailMessage email = emailIter.next();
+			assertEquals("Hello " + record[1], email.getText());
+		}
+
+		assertEquals(2, this.errorHandler.getFailedMessages().size());
+		Iterator<MailMessage> failureItr = this.errorHandler.getFailedMessages().iterator();
+		for (Object[] record : new Object[][] { USER2_SKIP, USER4_SKIP }) {
+			SimpleMailMessage email = (SimpleMailMessage) failureItr.next();
+			assertEquals("Hello " + record[1], email.getText());
+		}
+	}
+
+	private void createUsers(Object[][] records) {
+		for (Object[] record : records) {
+			jdbcTemplate.update("insert into USERS values (?,?,?)", record);
+		}
+	}
+
+}
