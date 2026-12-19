@@ -1,0 +1,23 @@
+# docker compose up -d --wait
+services:
+  docling:
+    image: ghcr.io/docling-project/docling-serve-cpu:v1.43.0
+    ports:
+      - "127.0.0.1:5001:5001"
+    environment:
+      DOCLING_SERVE_API_KEY: ${DOCLING_API_KEY:?set DOCLING_API_KEY}
+      # Each worker thread loads its own copy of the models.
+      DOCLING_SERVE_ENG_LOC_NUM_WORKERS: "1"
+      DOCLING_NUM_THREADS: "4"
+      DOCLING_SERVE_MAX_NUM_PAGES: "500"
+      DOCLING_SERVE_MAX_FILE_SIZE: "104857600"
+      DOCLING_SERVE_MAX_DOCUMENT_TIMEOUT: "900"
+      DOCLING_SERVE_ENABLE_CALLBACKS: "false"
+    mem_limit: 6g
+    cpus: 4
+    healthcheck:
+      # /health answers before the models are loaded; /ready does not.
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:5001/ready')"]
+      interval: 10s
+      start_period: 3m
+      retries: 3

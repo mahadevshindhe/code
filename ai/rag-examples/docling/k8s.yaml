@@ -1,0 +1,91 @@
+# Stateless API and separate workers, joined by Redis (RQ engine). Needs a Redis and this secret:
+#   kubectl create secret generic docling --from-literal=api-key=... --from-literal=redis-url=redis://...
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: docling
+data:
+  DOCLING_SERVE_ENG_KIND: rq
+  DOCLING_SERVE_MAX_NUM_PAGES: "500"
+  DOCLING_SERVE_MAX_FILE_SIZE: "104857600"
+  DOCLING_SERVE_MAX_DOCUMENT_TIMEOUT: "900"
+  DOCLING_SERVE_ENG_RQ_JOB_TIMEOUT: "1800"
+  DOCLING_SERVE_ENABLE_CALLBACKS: "false"
+  DOCLING_SERVE_LOG_FORMAT: json
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: docling-api
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: docling, role: api}
+  template:
+    metadata:
+      labels: {app: docling, role: api}
+    spec:
+      containers:
+        - name: api
+          image: ghcr.io/docling-project/docling-serve-cpu:v1.43.0
+          envFrom:
+            - configMapRef: {name: docling}
+          env:
+            - name: DOCLING_SERVE_API_KEY
+              valueFrom: {secretKeyRef: {name: docling, key: api-key}}
+            - name: DOCLING_SERVE_ENG_RQ_REDIS_URL
+              valueFrom: {secretKeyRef: {name: docling, key: redis-url}}
+          ports:
+            - {name: http, containerPort: 5001}
+          startupProbe:
+            httpGet: {path: /ready, port: http}
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            httpGet: {path: /ready, port: http}
+          livenessProbe:
+            httpGet: {path: /livez, port: http}
+            periodSeconds: 20
+            timeoutSeconds: 5
+          resources:
+            requests: {cpu: 250m, memory: 1Gi}
+            limits: {memory: 4Gi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: docling-worker
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: docling, role: worker}
+  template:
+    metadata:
+      labels: {app: docling, role: worker}
+    spec:
+      # Longer than one document, so a rollout does not kill work in progress.
+      terminationGracePeriodSeconds: 960
+      containers:
+        - name: worker
+          image: ghcr.io/docling-project/docling-serve-cpu:v1.43.0
+          command: [docling-serve, rq-worker]
+          envFrom:
+            - configMapRef: {name: docling}
+          env:
+            - name: DOCLING_SERVE_ENG_RQ_REDIS_URL
+              valueFrom: {secretKeyRef: {name: docling, key: redis-url}}
+            - {name: DOCLING_NUM_THREADS, value: "4"}
+            - {name: OMP_NUM_THREADS, value: "4"}
+          resources:
+            # Starting point. Size it from the peak you measure on your own worst documents.
+            requests: {cpu: "4", memory: 6Gi}
+            limits: {memory: 6Gi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: docling
+spec:
+  selector: {app: docling, role: api}
+  ports:
+    - {name: http, port: 5001, targetPort: http}
