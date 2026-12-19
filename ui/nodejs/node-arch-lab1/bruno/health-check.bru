@@ -1,0 +1,22 @@
+meta {
+  name: Health Check
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/healthz
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+  res.body.status: eq ok
+  res.body.eventLoopP99Ms: isNumber
+  res.body.rssMb: isNumber
+}
+
+docs {
+  Process health: event-loop delay p99 (ms) and resident memory (MB).
+}

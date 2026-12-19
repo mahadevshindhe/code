@@ -1,0 +1,28 @@
+meta {
+  name: Normalize Lines
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/streams/normalize
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "lines": ["  hello world ", "", "foo"]
+  }
+}
+
+tests {
+  test("trims, uppercases and drops blank lines", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody()).to.eql({ count: 2, normalized: ["HELLO WORLD", "FOO"] });
+  });
+}
+
+docs {
+  Trims and uppercases each line through a stream pipeline, dropping blank lines.
+}

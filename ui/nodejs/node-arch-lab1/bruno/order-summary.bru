@@ -1,0 +1,32 @@
+meta {
+  name: Order Summary
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/orders/{{orderId}}/summary
+  body: none
+  auth: none
+}
+
+headers {
+  x-trace-id: {{traceId}}
+}
+
+vars:pre-request {
+  orderId: ORD-42
+  traceId: tr-101
+}
+
+assert {
+  res.status: eq 200
+  res.headers["x-trace-id"]: eq tr-101
+  res.body.order.orderId: eq ORD-42
+  res.body.payment.state: eq CAPTURED
+}
+
+docs {
+  Fetches order and payment in parallel. Data is simulated.
+  orderId accepts letters, digits, "_" and "-".
+}

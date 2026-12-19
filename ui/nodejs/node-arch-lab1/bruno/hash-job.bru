@@ -1,0 +1,28 @@
+meta {
+  name: Hash Job
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/jobs/hash
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "iterations": 200000
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.iterations: eq 200000
+  res.body.checksum: eq 283952252
+}
+
+docs {
+  Runs a CPU-heavy checksum in a worker thread.
+  Integers are clamped to 1..5000000; anything else falls back to 100000.
+}
