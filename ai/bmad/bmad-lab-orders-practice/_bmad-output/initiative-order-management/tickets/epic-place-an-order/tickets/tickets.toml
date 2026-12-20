@@ -1,0 +1,31 @@
+# Table order is build order. Ids are permanent.
+
+[[entry]]
+id = 1
+type = "story"
+title = "A customer places an order that holds stock"
+description = "A logged-in customer places an Order and its stock is held, or the whole Order is refused. This story also sets up the Java project and database."
+verify = "Order 2 of a Product with 5 units: the Order is Placed and 3 units remain. Then order 4: refused, and 3 units remain."
+covers = ["E01-REQ-01", "E01-REQ-02", "E01-REQ-03", "E01-REQ-04", "E01-REQ-05", "E01-REQ-06", "E01-REQ-09", "E01-REQ-10"]
+okrs = ["OKR-2"]
+invariants = ["INV-2", "INV-5"]
+context = ["_bmad-output/initiative-order-management/arch-spine-order-management/arch-spine-order-management.md"]
+after = []
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "A customer views only their own orders"
+description = "A customer looks up an Order they placed and sees its state, lines and total. Nobody else's Order is visible to them."
+verify = "Asha places an Order and can view it. Ben requests the same Order and is told it does not exist."
+covers = ["E01-REQ-07", "E01-REQ-08"]
+okrs = []
+invariants = []
+context = ["_bmad-output/initiative-order-management/arch-spine-order-management/arch-spine-order-management.md"]
+after = [1]
+hitl = false
+risk = "low"
+refine = true

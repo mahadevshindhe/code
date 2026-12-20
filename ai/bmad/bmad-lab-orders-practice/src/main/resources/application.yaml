@@ -1,0 +1,27 @@
+server:
+  address: 127.0.0.1 # the practice logins must not be reachable from the network
+spring:
+  application:
+    name: orders
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  mvc:
+    problemdetails:
+      enabled: true
+  jackson:
+    deserialization:
+      accept-float-as-int: false # otherwise a quantity of 1.9 silently becomes 1
+management:
+  endpoints:
+    web:
+      exposure:
+        include: metrics
+  metrics:
+    distribution:
+      percentiles:
+        http.server.requests: 0.95 # OKR-2
+      # shortcut: the week is kept in memory and lost on restart, use a metrics store for real weekly reports
+      expiry:
+        "[http.server.requests]": 7d # without the brackets, Spring Boot ignores this line and keeps one minute

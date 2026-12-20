@@ -1,0 +1,27 @@
+# Table order is build order. Ids are permanent.
+
+[[epic]]
+id = 1
+slug = "epic-place-an-order"
+title = "Place an order"
+description = "A customer places an Order that holds real stock, then views its status."
+covers = ["CAP-1", "CAP-2"]
+okrs = ["OKR-2"]
+
+[[epic]]
+id = 2
+slug = "epic-pay-for-an-order"
+title = "Pay for an order"
+description = "A customer pays for an Order, and a failed payment cancels the Order and releases its stock."
+covers = ["CAP-3", "CAP-4"]
+okrs = ["OKR-1"]
+after = [{ epic = 1, needs = "a Placed Order with a Reservation" }]
+
+[[epic]]
+id = 3
+slug = "epic-ship-an-order"
+title = "Ship an order"
+description = "A warehouse worker dispatches Paid Orders, and no unpaid Order ships."
+covers = ["CAP-5"]
+okrs = ["OKR-3"]
+after = [{ epic = 2, needs = "a Paid Order" }]
