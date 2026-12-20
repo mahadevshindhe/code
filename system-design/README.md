@@ -73,14 +73,14 @@ A hands-on learning path from system design fundamentals to designing whole syst
 - [x] [Transactional Outbox](06-messaging-and-streaming/transactional-outbox)
 
 ### Module 07 – Distributed Systems → [`07-distributed-systems`](07-distributed-systems)
-- [ ] [Consensus (Raft)](07-distributed-systems/consensus-raft)
-- [ ] [Leader Election](07-distributed-systems/leader-election)
-- [ ] [Saga Pattern](07-distributed-systems/saga-pattern): choreography vs orchestration
-- [ ] [Two-Phase Commit](07-distributed-systems/two-phase-commit)
-- [ ] [Idempotency](07-distributed-systems/idempotency)
-- [ ] [Distributed Locks](07-distributed-systems/distributed-locks): Redisson, ShedLock
-- [ ] [Unique ID Generation](07-distributed-systems/unique-id-generation): UUID, Snowflake
-- [ ] [Clocks and Ordering](07-distributed-systems/clocks-and-ordering): Lamport and vector clocks
+- [x] [Consensus (Raft)](07-distributed-systems/consensus-raft)
+- [x] [Leader Election](07-distributed-systems/leader-election)
+- [x] [Saga Pattern](07-distributed-systems/saga-pattern): choreography vs orchestration
+- [x] [Two-Phase Commit](07-distributed-systems/two-phase-commit)
+- [x] [Idempotency](07-distributed-systems/idempotency)
+- [x] [Distributed Locks](07-distributed-systems/distributed-locks): Redisson, ShedLock
+- [x] [Unique ID Generation](07-distributed-systems/unique-id-generation): UUID, Snowflake
+- [x] [Clocks and Ordering](07-distributed-systems/clocks-and-ordering): Lamport and vector clocks
 
 ### Module 08 – Architecture Styles → [`08-architecture-styles`](08-architecture-styles)
 - [ ] [Monolith and Modular Monolith](08-architecture-styles/monolith-and-modular-monolith): Spring Modulith
