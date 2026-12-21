@@ -83,14 +83,14 @@ A hands-on learning path from system design fundamentals to designing whole syst
 - [x] [Clocks and Ordering](07-distributed-systems/clocks-and-ordering): Lamport and vector clocks
 
 ### Module 08 – Architecture Styles → [`08-architecture-styles`](08-architecture-styles)
-- [ ] [Monolith and Modular Monolith](08-architecture-styles/monolith-and-modular-monolith): Spring Modulith
-- [ ] [Layered Architecture](08-architecture-styles/layered-architecture)
-- [ ] [Hexagonal Architecture](08-architecture-styles/hexagonal-architecture)
-- [ ] [Clean Architecture](08-architecture-styles/clean-architecture)
-- [ ] [Microservices](08-architecture-styles/microservices)
-- [ ] [Event Sourcing and CQRS](08-architecture-styles/event-sourcing-and-cqrs)
-- [ ] [Serverless](08-architecture-styles/serverless)
-- [ ] [Domain-Driven Design](08-architecture-styles/domain-driven-design): bounded contexts, aggregates
+- [x] [Monolith and Modular Monolith](08-architecture-styles/monolith-and-modular-monolith): Spring Modulith
+- [x] [Layered Architecture](08-architecture-styles/layered-architecture)
+- [x] [Hexagonal Architecture](08-architecture-styles/hexagonal-architecture)
+- [x] [Clean Architecture](08-architecture-styles/clean-architecture)
+- [x] [Microservices](08-architecture-styles/microservices)
+- [x] [Event Sourcing and CQRS](08-architecture-styles/event-sourcing-and-cqrs)
+- [x] [Serverless](08-architecture-styles/serverless)
+- [x] [Domain-Driven Design](08-architecture-styles/domain-driven-design): bounded contexts, aggregates
 
 ### Module 09 – Microservices Patterns → [`09-microservices-patterns`](09-microservices-patterns)
 - [ ] [Service Decomposition](09-microservices-patterns/service-decomposition)

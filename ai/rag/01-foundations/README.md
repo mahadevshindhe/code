@@ -16,8 +16,31 @@
 - RAG is a **search problem first**, an LLM problem second. Most failures are retrieval failures.
 - The two pipelines: **offline indexing** (ingest → chunk → embed → store) and **online query** (embed query → retrieve → augment → generate).
 
+## Key formulas
+- **Cosine similarity**: `cos(a, b) = (a · b) / (‖a‖ ‖b‖)` → 1 = same direction, 0 = unrelated. If vectors are normalised, cosine = dot product (that's why many stores let you choose either).
+- **Tokens**: ≈ 4 English characters or ¾ of a word. Cost and context limits are counted in tokens, not characters.
+- **Temperature**: 0 = deterministic, pick the most likely token; use 0–0.2 for RAG answers.
+
 ## Lab
-Embed 5 sentences with `nomic-embed-text`, print the cosine similarity matrix. Note which pairs score high and why.
+| File | What it shows |
+|---|---|
+| [`lab/similarity.py`](lab/similarity.py) | Embeds 5 sentences, prints the cosine matrix, and compares semantic (cosine) vs lexical (word overlap) on a paraphrase pair and an exact-ID pair |
+| [`lab/grounding_demo.py`](lab/grounding_demo.py) | Same question to `llama3.2` without context (hallucinates/refuses) and with a handbook section pasted in (grounded) — RAG in one prompt |
+
+```
+python 01-foundations/lab/similarity.py
+python 01-foundations/lab/grounding_demo.py
+```
+Record in `notes.md`: which pairs scored high and why; what the model said without context.
+
+Core idea in 6 lines:
+```python
+import numpy as np, ollama
+vecs = np.array(ollama.embed(model="nomic-embed-text", input=sentences)["embeddings"])
+unit = vecs / np.linalg.norm(vecs, axis=1, keepdims=True)
+similarity = unit @ unit.T          # (n × n) cosine matrix
+best = similarity[0].argsort()[::-1][1:]   # most similar sentences to sentence 0
+```
 
 ## Done when
 You can explain to a non-ML stakeholder why RAG beats fine-tuning for "chat with our policy docs".

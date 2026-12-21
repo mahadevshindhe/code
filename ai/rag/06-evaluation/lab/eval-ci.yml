@@ -1,0 +1,29 @@
+# Example GitHub Actions job: block a merge when RAG quality regresses.
+# Copy to .github/workflows/rag-eval.yml in a real repo. Runs on a self-hosted runner that has Ollama
+# (GitHub-hosted runners have no GPU and pulling models on every run is slow).
+name: rag-eval
+on:
+  pull_request:
+    paths: ["ai/rag/**"]          # only when prompts, chunking, retrieval or the golden set change
+
+jobs:
+  eval:
+    runs-on: [self-hosted, ollama]
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install -r ai/rag/00-setup/lab/requirements.txt
+      - name: Retrieval metrics (fast, deterministic)
+        run: python ai/rag/06-evaluation/lab/retrieval_metrics.py --k 5
+      - name: Ragas gate
+        run: >
+          python ai/rag/06-evaluation/lab/run_ragas.py
+          --pipeline hybrid-rerank --judge qwen2.5:7b
+          --min-faithfulness 0.8 --min-context-recall 0.75
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ragas-report
+          path: ai/rag/06-evaluation/lab/ragas-*.csv

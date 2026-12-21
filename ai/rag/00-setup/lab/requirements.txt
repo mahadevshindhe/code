@@ -1,0 +1,30 @@
+# Core (modules 01-06)
+llama-index
+llama-index-llms-ollama
+llama-index-embeddings-ollama
+llama-index-vector-stores-qdrant
+qdrant-client
+ollama
+numpy
+docling
+
+# Module 04 — pgvector comparison
+llama-index-vector-stores-postgres
+psycopg2-binary
+
+# Module 05 — hybrid + rerank
+llama-index-retrievers-bm25
+sentence-transformers
+
+# Module 06 — evaluation
+ragas
+
+# Module 07 — graph / agentic / MCP
+llama-index-graph-stores-neo4j
+sqlalchemy
+mcp
+
+# Module 08 — service + tracing
+fastapi
+uvicorn
+langfuse

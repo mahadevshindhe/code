@@ -1,0 +1,15 @@
+{"id": "q01", "question": "How many days of paid annual leave do full-time employees get?", "reference": "24 days per calendar year.", "source": "handbook.md", "type": "fact"}
+{"id": "q02", "question": "How many unused leave days can be carried over, and until when?", "reference": "Up to 5 days, which expire on 31 March.", "source": "handbook.md", "type": "fact"}
+{"id": "q03", "question": "What is form EXP-4471 used for?", "reference": "Submitting expenses; it must be used within 30 days.", "source": "handbook.md", "type": "exact-id"}
+{"id": "q04", "question": "What is the daily meal allowance when travelling?", "reference": "Up to 60 EUR per day.", "source": "handbook.md", "type": "fact"}
+{"id": "q05", "question": "Can I fly premium economy on a 9-hour flight?", "reference": "Yes, premium economy is allowed for flights above 6 hours.", "source": "handbook.md", "type": "reasoning"}
+{"id": "q06", "question": "What happens to expenses submitted after three months?", "reference": "They are rejected without exception (limit is 90 days).", "source": "handbook.md", "type": "paraphrase"}
+{"id": "q07", "question": "How many days per year may I work from another country?", "reference": "At most 20 working days per year, registered with HR beforehand.", "source": "handbook.md", "type": "fact"}
+{"id": "q08", "question": "Within what time must a security incident be reported?", "reference": "Within 1 hour of discovery, to security@acme.example.", "source": "handbook.md", "type": "fact"}
+{"id": "q09", "question": "Who leads the team that owns the Billing Service?", "reference": "Priya Raman, head of the Platform team.", "source": "handbook.md", "type": "multi-hop"}
+{"id": "q10", "question": "Which database does the service owned by Priya's team use for invoices?", "reference": "PostgreSQL 16 (the Billing Service).", "source": "handbook.md", "type": "multi-hop"}
+{"id": "q11", "question": "Which sensor supports Modbus RTU?", "reference": "The ACM-X200.", "source": "products.md", "type": "fact"}
+{"id": "q12", "question": "What is the list price of the ACM-X300?", "reference": "529 EUR.", "source": "products.md", "type": "exact-id"}
+{"id": "q13", "question": "How long can the ACM-GW10 buffer readings when the uplink is down?", "reference": "Up to 7 days.", "source": "products.md", "type": "fact"}
+{"id": "q14", "question": "How much does Enterprise support cost per year for one ACM-X200?", "reference": "25 % of the 349 EUR list price, about 87.25 EUR per year.", "source": "products.md", "type": "reasoning"}
+{"id": "q15", "question": "What is Acme's annual revenue?", "reference": "I don't know (not in the documents).", "source": null, "type": "unanswerable"}
