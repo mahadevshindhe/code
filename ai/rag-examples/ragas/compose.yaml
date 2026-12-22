@@ -1,0 +1,13 @@
+# docker compose build
+# docker compose run --rm labs python lab01_offline_metrics.py
+services:
+  labs:
+    build: .
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      RESULTS_DIR: /results
+    volumes:
+      - ./labs:/labs          # edit on Windows, run in the container
+      - ./results:/results    # experiment CSVs land here

@@ -1,0 +1,8 @@
+# Verified together on 2026-12-22. Ragas moves fast: upgrade deliberately and rerun lab01-05.
+ragas==0.4.4
+anthropic==2.24.0
+instructor==1.18.0
+fastembed==0.10.0
+rapidfuzz==4.0.1
+rouge_score==0.1.2
+pytest==9.2.0
