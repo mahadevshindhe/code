@@ -93,14 +93,14 @@ A hands-on learning path from system design fundamentals to designing whole syst
 - [x] [Domain-Driven Design](08-architecture-styles/domain-driven-design): bounded contexts, aggregates
 
 ### Module 09 – Microservices Patterns → [`09-microservices-patterns`](09-microservices-patterns)
-- [ ] [Service Decomposition](09-microservices-patterns/service-decomposition)
-- [ ] [API Gateway and BFF](09-microservices-patterns/api-gateway-and-bff): Spring Cloud Gateway
-- [ ] [Service Mesh](09-microservices-patterns/service-mesh): Istio, Linkerd
-- [ ] [Circuit Breaker with Resilience4j](09-microservices-patterns/circuit-breaker-resilience4j)
-- [ ] [Retry, Timeout and Bulkhead](09-microservices-patterns/retry-timeout-bulkhead)
-- [ ] [Rate Limiting](09-microservices-patterns/rate-limiting): token bucket, sliding window
-- [ ] [Centralized Configuration](09-microservices-patterns/centralized-configuration): Spring Cloud Config
-- [ ] [Strangler Fig Migration](09-microservices-patterns/strangler-fig-migration)
+- [x] [Service Decomposition](09-microservices-patterns/service-decomposition)
+- [x] [API Gateway and BFF](09-microservices-patterns/api-gateway-and-bff): Spring Cloud Gateway
+- [x] [Service Mesh](09-microservices-patterns/service-mesh): Istio, Linkerd
+- [x] [Circuit Breaker with Resilience4j](09-microservices-patterns/circuit-breaker-resilience4j)
+- [x] [Retry, Timeout and Bulkhead](09-microservices-patterns/retry-timeout-bulkhead)
+- [x] [Rate Limiting](09-microservices-patterns/rate-limiting): token bucket, sliding window
+- [x] [Centralized Configuration](09-microservices-patterns/centralized-configuration): Spring Cloud Config
+- [x] [Strangler Fig Migration](09-microservices-patterns/strangler-fig-migration)
 
 ### Module 10 – The Java Platform at Scale → [`10-java-platform-at-scale`](10-java-platform-at-scale)
 - [ ] [JVM Internals and GC](10-java-platform-at-scale/jvm-internals-and-gc): G1, ZGC, heap sizing
