@@ -103,33 +103,33 @@ A hands-on learning path from system design fundamentals to designing whole syst
 - [x] [Strangler Fig Migration](09-microservices-patterns/strangler-fig-migration)
 
 ### Module 10 – The Java Platform at Scale → [`10-java-platform-at-scale`](10-java-platform-at-scale)
-- [ ] [JVM Internals and GC](10-java-platform-at-scale/jvm-internals-and-gc): G1, ZGC, heap sizing
-- [ ] [Concurrency and Virtual Threads](10-java-platform-at-scale/concurrency-and-virtual-threads)
-- [ ] [Reactive Programming with WebFlux](10-java-platform-at-scale/reactive-programming-webflux)
-- [ ] [Spring Boot Production Readiness](10-java-platform-at-scale/spring-boot-production-readiness): Actuator, graceful shutdown
-- [ ] [Performance Tuning and Profiling](10-java-platform-at-scale/performance-tuning-and-profiling): JFR, async-profiler
+- [x] [JVM Internals and GC](10-java-platform-at-scale/jvm-internals-and-gc): G1, ZGC, heap sizing
+- [x] [Concurrency and Virtual Threads](10-java-platform-at-scale/concurrency-and-virtual-threads)
+- [x] [Reactive Programming with WebFlux](10-java-platform-at-scale/reactive-programming-webflux)
+- [x] [Spring Boot Production Readiness](10-java-platform-at-scale/spring-boot-production-readiness): Actuator, graceful shutdown
+- [x] [Performance Tuning and Profiling](10-java-platform-at-scale/performance-tuning-and-profiling): JFR, async-profiler
 
 ### Module 11 – Security → [`11-security`](11-security)
-- [ ] [Authentication and Authorization](11-security/authentication-and-authorization)
-- [ ] [OAuth2 / OIDC / JWT](11-security/oauth2-oidc-jwt)
-- [ ] [Spring Security](11-security/spring-security)
-- [ ] [Secrets Management](11-security/secrets-management): Vault, cloud KMS
-- [ ] [OWASP Top 10](11-security/owasp-top-10)
-- [ ] [Zero Trust](11-security/zero-trust)
+- [x] [Authentication and Authorization](11-security/authentication-and-authorization)
+- [x] [OAuth2 / OIDC / JWT](11-security/oauth2-oidc-jwt)
+- [x] [Spring Security](11-security/spring-security)
+- [x] [Secrets Management](11-security/secrets-management): Vault, cloud KMS
+- [x] [OWASP Top 10](11-security/owasp-top-10)
+- [x] [Zero Trust](11-security/zero-trust)
 
 ### Module 12 – Observability → [`12-observability`](12-observability)
-- [ ] [Structured Logging](12-observability/structured-logging)
-- [ ] [Metrics with Micrometer and Prometheus](12-observability/metrics-micrometer-prometheus)
-- [ ] [Distributed Tracing with OpenTelemetry](12-observability/distributed-tracing-opentelemetry)
-- [ ] [SLOs, SLIs and Alerting](12-observability/slo-sli-and-alerting)
+- [x] [Structured Logging](12-observability/structured-logging)
+- [x] [Metrics with Micrometer and Prometheus](12-observability/metrics-micrometer-prometheus)
+- [x] [Distributed Tracing with OpenTelemetry](12-observability/distributed-tracing-opentelemetry)
+- [x] [SLOs, SLIs and Alerting](12-observability/slo-sli-and-alerting)
 
 ### Module 13 – Cloud and DevOps → [`13-cloud-and-devops`](13-cloud-and-devops)
-- [ ] [Docker](13-cloud-and-devops/docker)
-- [ ] [Kubernetes](13-cloud-and-devops/kubernetes)
-- [ ] [CI/CD](13-cloud-and-devops/ci-cd)
-- [ ] [Infrastructure as Code](13-cloud-and-devops/infrastructure-as-code)
-- [ ] [Deployment Strategies](13-cloud-and-devops/deployment-strategies): blue-green, canary, feature flags
-- [ ] [Multi-Region and Disaster Recovery](13-cloud-and-devops/multi-region-and-disaster-recovery): RPO, RTO
+- [x] [Docker](13-cloud-and-devops/docker)
+- [x] [Kubernetes](13-cloud-and-devops/kubernetes)
+- [x] [CI/CD](13-cloud-and-devops/ci-cd)
+- [x] [Infrastructure as Code](13-cloud-and-devops/infrastructure-as-code)
+- [x] [Deployment Strategies](13-cloud-and-devops/deployment-strategies): blue-green, canary, feature flags
+- [x] [Multi-Region and Disaster Recovery](13-cloud-and-devops/multi-region-and-disaster-recovery): RPO, RTO
 
 ### Module 14 – Search and Storage → [`14-search-and-storage`](14-search-and-storage)
 - [ ] [Elasticsearch](14-search-and-storage/elasticsearch)
