@@ -1,0 +1,20 @@
+{
+  "mappings": [
+    {
+      "request": { "method": "GET", "urlPath": "/offers" },
+      "response": { "jsonBody": { "version": "v1", "offers": ["10% off transfers"] }, "headers": { "Content-Type": "application/json" } }
+    },
+    {
+      "request": { "method": "GET", "urlPath": "/partner-offers" },
+      "response": { "jsonBody": { "version": "v1", "offers": ["Partner cashback"] }, "headers": { "Content-Type": "application/json" } }
+    },
+    {
+      "request": { "method": "POST", "urlPath": "/redemptions" },
+      "response": { "status": 201, "jsonBody": { "id": "r-1", "status": "REDEEMED" }, "headers": { "Content-Type": "application/json" } }
+    },
+    {
+      "request": { "method": "GET", "urlPath": "/health" },
+      "response": { "status": 200 }
+    }
+  ]
+}

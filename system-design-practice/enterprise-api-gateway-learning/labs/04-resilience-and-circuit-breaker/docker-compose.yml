@@ -1,5 +1,5 @@
 # Lab 04 - lab use only. Default credentials must not be used elsewhere.
-# Infrastructure starts by default; services built in Phase 2 use the profile "app".
+# Infrastructure starts by default; services built from source use the profile "app".
 name: gateway-lab-04
 
 services:
@@ -14,8 +14,19 @@ services:
   gateway-service:
     build: ./gateway-service
     profiles: ["app"]
+    environment:
+      DOWNSTREAM_URL: http://downstream:8080
     ports:
       - "127.0.0.1:8080:8080"
+    networks: [backend]
+
+  # Load test: docker compose run --rm k6
+  k6:
+    image: grafana/k6:2.4.0
+    profiles: ["test"]
+    command: ["run", "/tests/faults.js"]
+    volumes:
+      - ./tests:/tests:ro
     networks: [backend]
 
 networks:

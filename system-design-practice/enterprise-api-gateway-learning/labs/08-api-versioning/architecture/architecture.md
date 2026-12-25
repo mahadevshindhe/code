@@ -33,10 +33,9 @@ Everything outside the entry points is unreachable from the host. This is a netw
 | One version fails | The other continues |
 | Cache ignores the header | Wrong version served; `Vary` prevents it |
 
-Verify each row by the failure scenarios in the [test cases](../README.md#5-testing), and record deviations here during implementation.
+Verify each row by the failure scenarios in the [test cases](../README.md#5-testing), and record deviations here.
 
-## Open points for implementation
+## Open points
 
-- Confirm property names and image behaviour against the pinned versions.
+- Run the stack and the scripts in `tests/`; the behaviour of the container images has not been verified yet.
 - Replace assumed limits and timeouts by measured values.
-- Record deviations from this specification with a reason.

@@ -1,0 +1,16 @@
+{
+  "desc": "Exercise 4: change type to least_conn, or to chash with hash_on and key",
+  "type": "roundrobin",
+  "nodes": { "promo-v1:8080": 1, "promo-v1b:8080": 1 },
+  "retries": 1,
+  "timeout": { "connect": 1, "send": 3, "read": 3 },
+  "checks": {
+    "active": {
+      "type": "http",
+      "http_path": "/health",
+      "timeout": 1,
+      "healthy": { "interval": 2, "successes": 1 },
+      "unhealthy": { "interval": 1, "http_failures": 2, "tcp_failures": 2, "timeouts": 2 }
+    }
+  }
+}

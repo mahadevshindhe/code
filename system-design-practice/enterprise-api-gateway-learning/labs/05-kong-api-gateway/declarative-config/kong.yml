@@ -1,3 +1,120 @@
-# Baseline: Kong starts and answers 404. Services, routes, consumers and plugins follow in the lab.
+# The complete gateway configuration. @NAME@ is replaced by kong/render.sh, because the key of a
+# key-auth credential cannot be a vault reference and must not be stored in Git.
 _format_version: "3.0"
-services: []
+
+upstreams:
+  - name: orders-upstream
+    algorithm: round-robin
+    healthchecks:
+      active:
+        type: http
+        http_path: /health
+        timeout: 1
+        healthy: { interval: 2, successes: 2 }
+        unhealthy: { interval: 2, http_failures: 2, tcp_failures: 2, timeouts: 2 }
+      passive:
+        type: http
+        unhealthy: { http_failures: 3, tcp_failures: 2, timeouts: 3 }
+    targets:
+      - { target: "orders-a:8080", weight: 100 }
+      - { target: "orders-b:8080", weight: 100 }
+
+services:
+  - name: orders
+    host: orders-upstream
+    port: 8080
+    protocol: http
+    path: /orders
+    connect_timeout: 1000
+    write_timeout: 3000
+    read_timeout: 3000
+    retries: 1 # tries the other target; POST is not repeated once it has been sent
+    plugins:
+      - name: key-auth
+        config:
+          key_names: [apikey]
+          key_in_header: true
+          key_in_query: false # query strings end up in logs and browser histories
+          key_in_body: false
+          hide_credentials: true
+    routes:
+      - name: merchant-orders-read
+        paths: ["/merchant/v1/orders"]
+        methods: [GET]
+        strip_path: true
+      - name: merchant-orders-write
+        paths: ["/merchant/v1/orders"]
+        methods: [POST]
+        strip_path: true
+        plugins:
+          - name: acl
+            config:
+              allow: [writers]
+              hide_groups_header: true
+
+  - name: status
+    host: orders-upstream
+    port: 8080
+    protocol: http
+    path: /status
+    connect_timeout: 1000
+    read_timeout: 3000
+    retries: 1
+    routes:
+      - name: merchant-status
+        paths: ["/merchant/v1/status"]
+        methods: [GET]
+        strip_path: true
+        plugins:
+          - name: rate-limiting
+            config:
+              minute: 30
+              limit_by: ip
+              policy: redis
+              fault_tolerant: true # Redis down: requests pass (fail open)
+              redis: { host: redis, port: 6379, timeout: 200 }
+
+consumers:
+  - username: merchant-a
+    keyauth_credentials:
+      - key: "@MERCHANT_A_KEY@"
+    acls:
+      - group: writers
+    plugins:
+      - name: rate-limiting # plan basic
+        config:
+          minute: 10
+          limit_by: consumer
+          policy: redis
+          fault_tolerant: true
+          redis: { host: redis, port: 6379, timeout: 200 }
+      - name: request-transformer
+        config:
+          # Remove first: a merchant must not choose its own tier or set internal headers.
+          remove: { headers: [X-Merchant-Tier, X-Internal-Debug] }
+          add: { headers: ["X-Merchant-Tier:basic"] }
+
+  - username: merchant-b
+    keyauth_credentials:
+      - key: "@MERCHANT_B_KEY@"
+    acls:
+      - group: readers
+    plugins:
+      - name: rate-limiting # plan premium
+        config:
+          minute: 100
+          limit_by: consumer
+          policy: redis
+          fault_tolerant: true
+          redis: { host: redis, port: 6379, timeout: 200 }
+      - name: request-transformer
+        config:
+          remove: { headers: [X-Merchant-Tier, X-Internal-Debug] }
+          add: { headers: ["X-Merchant-Tier:premium"] }
+
+plugins: # global
+  - name: correlation-id
+    config:
+      header_name: X-Correlation-Id
+      generator: uuid
+      echo_downstream: true

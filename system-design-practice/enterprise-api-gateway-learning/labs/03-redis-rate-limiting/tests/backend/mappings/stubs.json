@@ -1,0 +1,20 @@
+{
+  "mappings": [
+    {
+      "request": { "method": "GET", "urlPath": "/quotes" },
+      "response": { "jsonBody": { "pair": "GBP/EUR", "rate": "1.17" }, "headers": { "Content-Type": "application/json" } }
+    },
+    {
+      "request": { "method": "GET", "urlPath": "/profile" },
+      "response": { "jsonBody": { "name": "Lab user" }, "headers": { "Content-Type": "application/json" } }
+    },
+    {
+      "request": { "method": "POST", "urlPath": "/exports" },
+      "response": { "status": 202, "jsonBody": { "status": "ACCEPTED" }, "headers": { "Content-Type": "application/json" } }
+    },
+    {
+      "request": { "method": "GET", "urlPath": "/public/rates" },
+      "response": { "jsonBody": { "base": "GBP", "rates": { "EUR": "1.17", "USD": "1.27" } }, "headers": { "Content-Type": "application/json" } }
+    }
+  ]
+}

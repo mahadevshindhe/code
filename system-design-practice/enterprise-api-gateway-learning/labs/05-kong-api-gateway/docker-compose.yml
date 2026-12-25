@@ -1,5 +1,4 @@
 # Lab 05 - lab use only. Default credentials must not be used elsewhere.
-# Infrastructure starts by default; services built in Phase 2 use the profile "app".
 name: gateway-lab-05
 
 services:
@@ -15,26 +14,36 @@ services:
 
   orders-a:
     image: wiremock/wiremock:3.13.3
+    command: ["--global-response-templating", "--permitted-system-keys=INSTANCE"]
+    environment:
+      INSTANCE: orders-a
     volumes:
       - ./services:/home/wiremock
     networks: [backend]
 
   orders-b:
     image: wiremock/wiremock:3.13.3
+    command: ["--global-response-templating", "--permitted-system-keys=INSTANCE"]
+    environment:
+      INSTANCE: orders-b
     volumes:
       - ./services:/home/wiremock
     networks: [backend]
 
   kong:
     image: kong:3.9.5
+    command: ["sh", "/kong/scripts/start.sh"]
     environment:
+      MERCHANT_A_KEY: ${MERCHANT_A_KEY:?copy .env.example to .env}
+      MERCHANT_B_KEY: ${MERCHANT_B_KEY:?copy .env.example to .env}
       KONG_DATABASE: "off"
-      KONG_DECLARATIVE_CONFIG: /kong/declarative/kong.yml
+      KONG_DECLARATIVE_CONFIG: /tmp/kong.yml # rendered by start.sh, contains the keys
       KONG_ADMIN_LISTEN: 0.0.0.0:8001
       KONG_PROXY_ACCESS_LOG: /dev/stdout
       KONG_PROXY_ERROR_LOG: /dev/stderr
     volumes:
       - ./declarative-config:/kong/declarative:ro
+      - ./kong:/kong/scripts:ro
     ports:
       - "127.0.0.1:8000:8000"
       - "127.0.0.1:8001:8001"

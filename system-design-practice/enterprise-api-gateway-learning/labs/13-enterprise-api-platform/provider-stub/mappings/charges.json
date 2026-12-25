@@ -1,0 +1,31 @@
+{
+  "mappings": [
+    {
+      "name": "13.00: declined",
+      "priority": 1,
+      "request": { "method": "POST", "urlPath": "/charges", "bodyPatterns": [{ "matchesJsonPath": "$[?(@.amount == '13.00')]" }] },
+      "response": { "jsonBody": { "status": "DECLINED" }, "headers": { "Content-Type": "application/json" } }
+    },
+    {
+      "name": "20.00: the charge is made, but the answer comes after our timeout of 2 s",
+      "priority": 1,
+      "request": { "method": "POST", "urlPath": "/charges", "bodyPatterns": [{ "matchesJsonPath": "$[?(@.amount == '20.00')]" }] },
+      "response": { "fixedDelayMilliseconds": 5000, "jsonBody": { "status": "CAPTURED" }, "headers": { "Content-Type": "application/json" } }
+    },
+    {
+      "name": "50.00: the charge is made, but the provider answers with an error",
+      "priority": 1,
+      "request": { "method": "POST", "urlPath": "/charges", "bodyPatterns": [{ "matchesJsonPath": "$[?(@.amount == '50.00')]" }] },
+      "response": { "status": 500 }
+    },
+    {
+      "request": { "method": "POST", "urlPath": "/charges" },
+      "response": { "fixedDelayMilliseconds": 50, "jsonBody": { "status": "CAPTURED" }, "headers": { "Content-Type": "application/json" } }
+    },
+    {
+      "name": "used by the reconciliation job",
+      "request": { "method": "GET", "urlPathPattern": "/charges/[^/]+" },
+      "response": { "jsonBody": { "status": "CAPTURED" }, "headers": { "Content-Type": "application/json" } }
+    }
+  ]
+}

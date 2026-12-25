@@ -1,0 +1,209 @@
+server:
+  port: 8080
+spring:
+  application:
+    name: gateway-service
+  reactor:
+    context-propagation: auto
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      connect-timeout: 100ms
+      timeout: 100ms
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${JWT_ISSUER:http://localhost:8180/realms/gateway-lab}
+          jwk-set-uri: ${JWKS_URI:http://localhost:8180/realms/gateway-lab/protocol/openid-connect/certs}
+          audiences: meridian-api
+  cloud:
+    gateway:
+      server:
+        webflux:
+          httpclient:
+            connect-timeout: 500
+            response-timeout: 1s
+          metrics:
+            enabled: true
+          default-filters:
+            - RemoveResponseHeader=Server
+            - SetResponseHeader=X-Content-Type-Options, nosniff
+            - SetResponseHeader=Cache-Control, no-store
+          # Filter order per route: quota, breaker (contains the bulkhead), retry.
+          # Authentication runs earlier, in the security filter chain.
+          routes:
+            - id: orders-v1
+              uri: ${ORDER_SERVICE_URL:http://localhost:8082}
+              predicates:
+                - Path=/api/v1/orders/*
+                - Method=GET
+              filters:
+                - StripPrefix=1
+                - name: SetResponseHeader
+                  args: { name: Deprecation, value: "@1798761600" }
+                - name: SetResponseHeader
+                  args: { name: Sunset, value: "Fri, 31 Dec 2027 23:59:59 GMT" }
+                - UserQuota=orders-read
+                - &orders-breaker
+                  name: CircuitBreaker
+                  args: &breaker-args
+                    name: orders
+                    fallbackUri: forward:/fallback/orders
+                    statusCodes: [500, 502, 503, 504]
+                - &retry-once
+                  name: Retry
+                  args:
+                    retries: 1
+                    methods: GET
+                    series:
+                    statuses: BAD_GATEWAY, SERVICE_UNAVAILABLE, GATEWAY_TIMEOUT
+                    backoff: { firstBackoff: 50ms, maxBackoff: 200ms, factor: 2 }
+                    jitter: { randomFactor: 0.5 }
+            - id: orders-read
+              uri: ${ORDER_SERVICE_URL:http://localhost:8082}
+              predicates:
+                - Path=/api/v2/orders/*
+                - Method=GET
+              filters:
+                - StripPrefix=1
+                - UserQuota=orders-read
+                - *orders-breaker
+                - *retry-once
+            - id: orders-create
+              uri: ${ORDER_SERVICE_URL:http://localhost:8082}
+              predicates:
+                - Path=/api/v2/orders
+                - Method=POST
+              filters:
+                - StripPrefix=1
+                - UserQuota=orders-write
+                - *orders-breaker
+            - id: payments-create
+              uri: ${PAYMENT_SERVICE_URL:http://localhost:8083}
+              predicates:
+                - Path=/api/v2/payments
+                - Method=POST
+              filters:
+                - StripPrefix=2
+                - UserQuota=payments-write
+                # No Retry: clients repeat a payment themselves with the same Idempotency-Key.
+                - name: CircuitBreaker
+                  args:
+                    name: payments
+                    fallbackUri: forward:/fallback/payments
+                    statusCodes: [500, 502, 503, 504]
+              metadata:
+                # Above the worst case inside the service: 1 s order check + 2 s provider + database.
+                response-timeout: 4000
+            - id: payments-read
+              uri: ${PAYMENT_SERVICE_URL:http://localhost:8083}
+              predicates:
+                - Path=/api/v2/payments/*
+                - Method=GET
+              filters:
+                - StripPrefix=2
+                - UserQuota=payments-read
+                - name: CircuitBreaker
+                  args:
+                    name: payments-read
+                    fallbackUri: forward:/fallback/payments-read
+                    statusCodes: [500, 502, 503, 504]
+                - *retry-once
+            - id: settlements
+              uri: ${PAYMENT_SERVICE_URL:http://localhost:8083}
+              predicates:
+                - Path=/api/v2/settlements
+                - Method=GET
+              filters:
+                - StripPrefix=2
+                - UserQuota=settlements
+                # Expensive report: its small bulkhead protects the payments in the same service.
+                - name: CircuitBreaker
+                  args:
+                    name: settlements
+                    fallbackUri: forward:/fallback/settlements
+                    statusCodes: [500, 502, 503, 504]
+              metadata:
+                response-timeout: 3000
+            - id: customers
+              uri: ${CUSTOMER_SERVICE_URL:http://localhost:8081}
+              predicates:
+                - Path=/api/v2/customers/me
+                - Method=GET
+              filters:
+                - StripPrefix=2
+                - UserQuota=customers
+                - name: CircuitBreaker
+                  args:
+                    name: customers
+                    fallbackUri: forward:/fallback/customers
+                    statusCodes: [500, 502, 503, 504]
+                - *retry-once
+lab:
+  quotas: # requests per second and burst, per user
+    orders-read: { rate: 10, burst: 20 }
+    orders-write: { rate: 5, burst: 10 }
+    payments-write: { rate: 2, burst: 4 }
+    payments-read: { rate: 10, burst: 20 }
+    settlements: { rate: 1, burst: 2 }
+    customers: { rate: 10, burst: 20 }
+
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        sliding-window-size: 20
+        minimum-number-of-calls: 20
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 3
+        automatic-transition-from-open-to-half-open-enabled: true
+        ignore-exceptions:
+          - io.github.resilience4j.bulkhead.BulkheadFullException
+    instances:
+      orders: { base-config: default }
+      payments: { base-config: default }
+      payments-read: { base-config: default }
+      settlements: { base-config: default }
+      customers: { base-config: default }
+  timelimiter: # above attempts x response timeout + backoff
+    instances:
+      orders: { timeout-duration: 3s }
+      payments: { timeout-duration: 5s }
+      payments-read: { timeout-duration: 3s }
+      settlements: { timeout-duration: 4s }
+      customers: { timeout-duration: 3s }
+  bulkhead:
+    instances:
+      orders: { max-concurrent-calls: 40, max-wait-duration: 0 }
+      payments: { max-concurrent-calls: 60, max-wait-duration: 0 }
+      payments-read: { max-concurrent-calls: 40, max-wait-duration: 0 }
+      settlements: { max-concurrent-calls: 2, max-wait-duration: 0 }
+      customers: { max-concurrent-calls: 40, max-wait-duration: 0 }
+
+management:
+  server:
+    port: 9000 # not published by Compose
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  metrics:
+    distribution:
+      percentiles-histogram:
+        spring.cloud.gateway.requests: true
+      slo:
+        spring.cloud.gateway.requests: 100ms,300ms,1s
+  tracing:
+    sampling:
+      probability: ${TRACE_SAMPLING:1.0} # lab value
+  opentelemetry:
+    tracing:
+      export:
+        otlp:
+          endpoint: ${OTLP_ENDPOINT:http://localhost:4318/v1/traces}
+logging:
+  pattern:
+    correlation: "[%X{traceId:-}-%X{spanId:-}] "

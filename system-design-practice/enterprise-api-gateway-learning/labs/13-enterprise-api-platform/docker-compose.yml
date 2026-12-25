@@ -1,5 +1,5 @@
 # Lab 13 - lab use only. Default credentials must not be used elsewhere.
-# Infrastructure starts by default; services built in Phase 2 use the profile "app".
+# Infrastructure starts by default; services built from source use the profile "app".
 name: gateway-lab-13
 
 services:
@@ -22,8 +22,12 @@ services:
     image: postgres:18.7-alpine
     environment:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-lab-only}
+      CUSTOMER_DB_PASSWORD: ${CUSTOMER_DB_PASSWORD:-lab-only}
+      ORDERS_DB_PASSWORD: ${ORDERS_DB_PASSWORD:-lab-only}
+      PAYMENT_DB_PASSWORD: ${PAYMENT_DB_PASSWORD:-lab-only}
     volumes:
       - postgres-data:/var/lib/postgresql
+      - ./platform/postgres/init.sh:/docker-entrypoint-initdb.d/init.sh:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres"]
       interval: 5s
@@ -91,7 +95,8 @@ services:
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-lab-only}
       GF_AUTH_ANONYMOUS_ENABLED: "false"
     volumes:
-      - ../../docker/monitoring/grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
+      - ../../docker/monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ../10-observability/dashboards:/var/lib/grafana/dashboards:ro
     ports:
       - "127.0.0.1:3000:3000"
     depends_on: [prometheus]
@@ -114,6 +119,14 @@ services:
   gateway-service:
     build: ./gateway-service
     profiles: ["app"]
+    environment:
+      CUSTOMER_SERVICE_URL: http://customer-service:8081
+      ORDER_SERVICE_URL: http://order-service:8082
+      PAYMENT_SERVICE_URL: http://payment-service:8083
+      REDIS_HOST: redis
+      JWKS_URI: http://keycloak:8080/realms/gateway-lab/protocol/openid-connect/certs
+      OTLP_ENDPOINT: http://otel-collector:4318/v1/traces
+      TRACE_SAMPLING: ${TRACE_SAMPLING:-1.0}
     ports:
       - "127.0.0.1:8080:8080"
     depends_on:
@@ -126,6 +139,13 @@ services:
   customer-service:
     build: ./customer-service
     profiles: ["app"]
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/customer
+      DB_USER: customer
+      DB_PASSWORD: ${CUSTOMER_DB_PASSWORD:-lab-only}
+      JWKS_URI: http://keycloak:8080/realms/gateway-lab/protocol/openid-connect/certs
+      OTLP_ENDPOINT: http://otel-collector:4318/v1/traces
+      TRACE_SAMPLING: ${TRACE_SAMPLING:-1.0}
     depends_on:
       postgres:
         condition: service_healthy
@@ -136,6 +156,13 @@ services:
   order-service:
     build: ./order-service
     profiles: ["app"]
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/orders
+      DB_USER: orders
+      DB_PASSWORD: ${ORDERS_DB_PASSWORD:-lab-only}
+      JWKS_URI: http://keycloak:8080/realms/gateway-lab/protocol/openid-connect/certs
+      OTLP_ENDPOINT: http://otel-collector:4318/v1/traces
+      TRACE_SAMPLING: ${TRACE_SAMPLING:-1.0}
     depends_on:
       postgres:
         condition: service_healthy
@@ -146,11 +173,29 @@ services:
   payment-service:
     build: ./payment-service
     profiles: ["app"]
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/payment
+      DB_USER: payment
+      DB_PASSWORD: ${PAYMENT_DB_PASSWORD:-lab-only}
+      ORDER_SERVICE_URL: http://order-service:8082
+      PROVIDER_URL: http://payment-provider:8080
+      JWKS_URI: http://keycloak:8080/realms/gateway-lab/protocol/openid-connect/certs
+      OTLP_ENDPOINT: http://otel-collector:4318/v1/traces
+      TRACE_SAMPLING: ${TRACE_SAMPLING:-1.0}
     depends_on:
       postgres:
         condition: service_healthy
       keycloak:
         condition: service_healthy
+    networks: [backend]
+
+  # Traffic: docker compose run --rm k6
+  k6:
+    image: grafana/k6:2.4.0
+    profiles: ["test"]
+    command: ["run", "/tests/load.js"]
+    volumes:
+      - ./tests:/tests:ro
     networks: [backend]
 
 networks:

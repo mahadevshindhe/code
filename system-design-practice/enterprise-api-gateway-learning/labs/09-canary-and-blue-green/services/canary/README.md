@@ -1,5 +1,3 @@
 # WireMock stub
 
-Mounted as the WireMock root directory. Stub files for the canary pricing version are added to a `mappings/` folder here.
-
-**Status**: placeholder; implementation follows in Phase 2.
+Mounted as the WireMock root directory. Stub files for the canary pricing version are in `mappings/`.

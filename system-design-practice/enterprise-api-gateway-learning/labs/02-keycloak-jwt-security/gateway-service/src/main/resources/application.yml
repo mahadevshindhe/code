@@ -1,0 +1,42 @@
+server:
+  port: 8080
+spring:
+  application:
+    name: gateway-service
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # The issuer is the public URL found in the "iss" claim. Keys are fetched over the
+          # internal URL, because "localhost" inside a container is the container itself.
+          issuer-uri: ${JWT_ISSUER:http://localhost:8180/realms/gateway-lab}
+          jwk-set-uri: ${JWKS_URI:http://localhost:8180/realms/gateway-lab/protocol/openid-connect/certs}
+          audiences: meridian-api
+  cloud:
+    gateway:
+      server:
+        webflux:
+          httpclient:
+            connect-timeout: 1000
+            response-timeout: 3s
+          default-filters:
+            - RemoveResponseHeader=Server
+          routes:
+            - id: public-info
+              uri: ${CUSTOMER_SERVICE_URL:http://localhost:8081}
+              predicates:
+                - Path=/api/v1/public/**
+              filters:
+                - StripPrefix=2
+            # The Authorization header is forwarded unchanged, so the service can validate the token again.
+            - id: customers
+              uri: ${CUSTOMER_SERVICE_URL:http://localhost:8081}
+              predicates:
+                - Path=/api/v1/customers/**
+              filters:
+                - StripPrefix=2
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

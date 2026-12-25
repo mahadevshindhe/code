@@ -1,13 +1,13 @@
 # Lab 12 – Gateway High Availability
 
-> **Phase 1**: this document is the specification. Application code is not implemented yet.
+> **Implemented.** This document is the specification, and the code in this folder is one solution. To practise, try an exercise first and compare afterwards.
 
 ## Implementation status
 
 - [x] Structure created
 - [x] Architecture documented
-- [ ] Implementation pending
-- [ ] Testing pending
+- [x] Implementation: Java tests that need no Docker pass
+- [ ] Run against the Compose stack (`tests/`)
 - [ ] Completed
 
 ## 1. Lab overview
@@ -130,6 +130,7 @@ Structure of each Java service:
 | `nginx/nginx.conf` | Upstream, passive checks, retry rules, timeouts |
 | `gateway-service/.../application.yml` | Probes, graceful shutdown, configuration import |
 | `tests/failover.js` | Load with availability threshold |
+| `gateway-config/routes.yml` (optional) | Replaces the routes of the application at start-up; example for exercise 6 in the same folder |
 
 Nginx open source supports only **passive** health checks (`max_fails`, `fail_timeout`). Active checks require the commercial edition or another balancer.
 
@@ -216,8 +217,6 @@ P = positive, N = negative, F = failure scenario.
 
 ## 6. Execution
 
-Until the Java services exist, only the infrastructure can start: `docker compose up -d`. The full command works after implementation.
-
 ### Start
 
 The commands are identical in PowerShell and Bash. Run them from the repository root:
@@ -256,7 +255,16 @@ PowerShell:
 .\mvnw.cmd verify
 ```
 
-Then run the commands from section 5 against the running stack.
+Tests against the running stack, in the lab folder. Scripts (`*.sh`) need Bash, on Windows Git Bash or WSL, and partly `jq`:
+
+```bash
+# distribution, shared quota, outages
+./tests/smoke.sh --with-failures
+# load; meanwhile kill an instance or start the next command
+docker compose run --rm k6
+# replaces the gateways one by one
+./tests/rolling-update.sh
+```
 
 ### Stop and clean up
 

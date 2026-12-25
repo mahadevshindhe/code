@@ -1,0 +1,42 @@
+server:
+  port: 8080
+spring:
+  application:
+    name: gateway-service
+  security:
+    user: # may change canary weights
+      name: release-manager
+      password: ${RELEASE_PASSWORD:lab-only}
+      roles: RELEASE_MANAGER
+  cloud:
+    gateway:
+      server:
+        webflux:
+          httpclient:
+            connect-timeout: 500
+            response-timeout: 3s
+          metrics:
+            enabled: true # off by default
+          # The pricing routes are built in CanaryRoutes, because their weights change at run time.
+lab:
+  canary:
+    stable-url: ${PRICING_STABLE_URL:http://localhost:8091}
+    canary-url: ${PRICING_CANARY_URL:http://localhost:8092}
+    weight: ${CANARY_WEIGHT:0} # percent at start-up
+    assignment: ${CANARY_ASSIGNMENT:random} # or "sticky": decided by a hash of X-Customer-Id
+    header-override: true # X-Canary: always | never. Disable at a public edge.
+management:
+  server:
+    port: 9000 # not published by Compose
+  endpoint:
+    health:
+      probes:
+        add-additional-paths: true # /livez and /readyz on port 8080
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus,canary
+  metrics:
+    distribution:
+      percentiles-histogram:
+        spring.cloud.gateway.requests: true # needed for p95 in Prometheus

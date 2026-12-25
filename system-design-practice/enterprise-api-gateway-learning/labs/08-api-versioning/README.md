@@ -1,13 +1,13 @@
 # Lab 08 – API Versioning
 
-> **Phase 1**: this document is the specification. Application code is not implemented yet.
+> **Implemented.** This document is the specification, and the code in this folder is one solution. To practise, try an exercise first and compare afterwards.
 
 ## Implementation status
 
 - [x] Structure created
 - [x] Architecture documented
-- [ ] Implementation pending
-- [ ] Testing pending
+- [x] Implementation: Java tests that need no Docker pass
+- [ ] Run against the Compose stack (`tests/`)
 - [ ] Completed
 
 ## 1. Lab overview
@@ -220,8 +220,6 @@ P = positive, N = negative, F = failure scenario.
 
 ## 6. Execution
 
-This lab consists only of services that must first be implemented, so nothing can start yet.
-
 ### Start
 
 The commands are identical in PowerShell and Bash. Run them from the repository root:
@@ -235,10 +233,10 @@ docker compose --profile app up -d --build
 
 ```bash
 docker compose ps
-curl http://localhost:8080/actuator/health
+curl http://localhost:8080/readyz
 ```
 
-In PowerShell, use `curl.exe http://localhost:8080/actuator/health`.
+In PowerShell, use `curl.exe http://localhost:8080/readyz`.
 
 ### URLs
 
@@ -262,7 +260,18 @@ PowerShell:
 .\mvnw.cmd verify
 ```
 
-Then run the commands from section 5 against the running stack.
+Tests against the running stack, in the lab folder. Scripts (`*.sh`) need Bash, on Windows Git Bash or WSL, and partly `jq`:
+
+```bash
+# all version cases
+./tests/smoke.sh
+# compares the v1 contract with the committed one
+./tests/contract-diff.sh
+# exercise 6
+V1_RETIRED_AT=2020-01-01T00:00:00Z docker compose --profile app up -d && ./tests/smoke.sh --retired
+# exercise 5: v1 through the adapter
+docker compose -f docker-compose.yml -f compose.adapter.yml --profile app up -d --build && ./tests/smoke.sh
+```
 
 ### Stop and clean up
 

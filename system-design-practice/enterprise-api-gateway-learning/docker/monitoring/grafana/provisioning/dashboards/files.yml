@@ -1,0 +1,8 @@
+# Loads every JSON file of the mounted directory.
+apiVersion: 1
+providers:
+  - name: lab
+    type: file
+    allowUiUpdates: false # change the files, not the dashboards in the browser
+    options:
+      path: /var/lib/grafana/dashboards

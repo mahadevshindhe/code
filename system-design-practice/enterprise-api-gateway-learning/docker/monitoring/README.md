@@ -2,12 +2,12 @@
 
 | File | Used by | Purpose |
 |---|---|---|
-| `prometheus.yml` | Labs 09, 10, 13 | Scrape configuration |
+| `prometheus.yml` | Lab 13 | Scrape configuration; Labs 09 and 10 have their own |
 | `alerts.yml` | Labs 10, 13 | Baseline alert rules |
-| `grafana/provisioning/datasources/prometheus.yml` | Labs 10, 13 | Data source |
+| `grafana/provisioning/` | Labs 10, 13 | Data source and dashboard provider; the dashboards are in `labs/10-observability/dashboards` |
 | `otel-collector.yaml` | Labs 11, 13 | OTLP receiver, redaction, Jaeger export |
 
-Prometheus scrapes the management port 9000 of each service. A lab that does not contain a listed service shows its target as `down`. That is expected until each lab gets its own target list.
+Prometheus scrapes the management port 9000 of each service.
 
 ```mermaid
 flowchart LR

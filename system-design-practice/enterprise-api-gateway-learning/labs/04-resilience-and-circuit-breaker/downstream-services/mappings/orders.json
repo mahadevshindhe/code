@@ -1,0 +1,26 @@
+{
+  "mappings": [
+    {
+      "request": { "method": "GET", "urlPath": "/orders/1001" },
+      "response": { "jsonBody": { "id": "1001", "status": "CONFIRMED" }, "headers": { "Content-Type": "application/json" } }
+    },
+    {
+      "request": { "method": "GET", "urlPath": "/orders/invalid" },
+      "response": { "status": 400 }
+    },
+    {
+      "scenarioName": "flaky",
+      "requiredScenarioState": "Started",
+      "newScenarioState": "recovered",
+      "request": { "method": "GET", "urlPath": "/orders/flaky" },
+      "response": { "status": 503 }
+    },
+    {
+      "scenarioName": "flaky",
+      "requiredScenarioState": "recovered",
+      "newScenarioState": "Started",
+      "request": { "method": "GET", "urlPath": "/orders/flaky" },
+      "response": { "jsonBody": { "id": "flaky", "status": "CONFIRMED" }, "headers": { "Content-Type": "application/json" } }
+    }
+  ]
+}

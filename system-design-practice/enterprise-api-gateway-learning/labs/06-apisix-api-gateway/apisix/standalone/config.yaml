@@ -1,0 +1,10 @@
+# Exercise 7: no etcd and no Admin API. APISIX reads apisix.yaml and reloads it when it changes.
+apisix:
+  node_listen: 9080
+deployment:
+  role: data_plane
+  role_data_plane:
+    config_provider: yaml
+nginx_config:
+  envs: # nginx hides all other variables from its workers
+    - PARTNER_KEY

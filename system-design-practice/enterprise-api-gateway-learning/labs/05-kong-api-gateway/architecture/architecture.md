@@ -24,6 +24,7 @@ Everything outside the entry points is unreachable from the host. This is a netw
 
 - **DB-less mode**: the whole gateway state is one file under review. The trade-off is that each change replaces the full configuration.
 - **Kong 3.9.x**: the last OSS series with an official prebuilt image at the time of writing. See [TECHNOLOGY_STACK.md](../../../TECHNOLOGY_STACK.md).
+- **Keys rendered at start-up**: `kong.yml` contains placeholders, and `kong/render.sh` replaces them from the environment. The rendered file exists only inside the container.
 - **Redis policy** for limits, since `cluster` needs a database and `local` counts per node.
 
 ## Failure behaviour
@@ -34,10 +35,9 @@ Everything outside the entry points is unreachable from the host. This is a netw
 | Bad configuration | Kong refuses to load it |
 | Target down | Removed by health checks |
 
-Verify each row by the failure scenarios in the [test cases](../README.md#5-testing), and record deviations here during implementation.
+Verify each row by the failure scenarios in the [test cases](../README.md#5-testing), and record deviations here.
 
-## Open points for implementation
+## Open points
 
-- Confirm property names and image behaviour against the pinned versions.
+- Run the stack and the scripts in `tests/`; the behaviour of the container images has not been verified yet.
 - Replace assumed limits and timeouts by measured values.
-- Record deviations from this specification with a reason.

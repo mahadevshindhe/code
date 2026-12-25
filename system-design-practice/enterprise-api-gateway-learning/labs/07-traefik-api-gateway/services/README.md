@@ -2,6 +2,6 @@
 
 Notes and labels for the demo services.
 
-**Status**: placeholder; implementation follows in Phase 2.
+The demo services and their labels are in `docker-compose.yml`. `stub/` contains the WireMock mappings for `forwardAuth` and for the bodies of the `errors` middleware.
 
-Endpoints, configuration and acceptance criteria: [lab specification](../README.md#3-implementation-plan).
+Endpoints, configuration and acceptance criteria: [lab README](../README.md#3-implementation-plan).

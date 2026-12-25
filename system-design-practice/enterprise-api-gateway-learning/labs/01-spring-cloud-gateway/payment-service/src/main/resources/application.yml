@@ -1,0 +1,14 @@
+server:
+  port: 8083
+spring:
+  application:
+    name: payment-service
+  mvc:
+    problemdetails:
+      enabled: true
+  threads:
+    virtual:
+      enabled: true
+logging:
+  pattern:
+    correlation: "[%X{correlationId:-}] "

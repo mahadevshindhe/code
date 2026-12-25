@@ -1,13 +1,13 @@
 # Lab 01 – Spring Cloud Gateway
 
-> **Phase 1**: this document is the specification. Application code is not implemented yet.
+> **Implemented.** This document is the specification, and the code in this folder is one solution. To practise, try an exercise first and compare afterwards.
 
 ## Implementation status
 
 - [x] Structure created
 - [x] Architecture documented
-- [ ] Implementation pending
-- [ ] Testing pending
+- [x] Implementation: Java tests that need no Docker pass
+- [ ] Run against the Compose stack (`tests/`)
 - [ ] Completed
 
 ## 1. Lab overview
@@ -23,7 +23,7 @@ Meridian Pay, a fictional payments company, exposes customer, order and payment 
 ### Learning outcomes
 
 - Configure routes with path and method predicates and explain which route wins
-- Write a `GlobalFilter` and choose its order deliberately
+- Choose between `WebFilter` and `GlobalFilter`, and set the order deliberately
 - Return RFC 9457 problem details for gateway-generated errors
 - Explain why blocking code in a gateway filter is harmful
 
@@ -103,7 +103,7 @@ X-Correlation-Id: 7f0c2a52-6a5e-4f0e-9f58-1d2b8a7c9e11
 HTTP/1.1 503 Service Unavailable
 Content-Type: application/problem+json
 
-{"type":"about:blank","title":"Service Unavailable","status":503,"detail":"The order service is unavailable.","instance":"/api/v1/orders/1001","correlationId":"7f0c2a52-6a5e-4f0e-9f58-1d2b8a7c9e11"}
+{"type":"about:blank","title":"Service Unavailable","status":503,"detail":"The orders service is unavailable.","instance":"/api/v1/orders/1001","correlationId":"7f0c2a52-6a5e-4f0e-9f58-1d2b8a7c9e11"}
 ```
 
 ## 3. Implementation plan
@@ -179,7 +179,7 @@ Structure of each Java service:
 
 1. **Routes in YAML.** Define the three routes and verify each with cURL.
 2. **Route precedence.** Add an overlapping `/api/v1/orders/export/**` route, observe the wrong match, then fix it with `order`.
-3. **Correlation filter.** Implement a `GlobalFilter` that validates or creates the ID, forwards it and returns it, including on errors.
+3. **Correlation filter.** Implement a `WebFilter` that validates or creates the ID, forwards it and returns it, including on errors. Compare it with a `GlobalFilter`, which does not run when no route matches.
 4. **Global error handling.** Map connection failure, timeout and no-route to problem details.
 5. **Header policy.** Remove `Server` and `X-Powered-By`, and add security headers with a default filter.
 6. **Blocking experiment.** Add `Thread.sleep(500)` to a filter on a branch, run 200 concurrent requests, record the latency of *all* routes, then revert.
@@ -228,8 +228,6 @@ P = positive, N = negative, F = failure scenario.
 
 ## 6. Execution
 
-This lab consists only of services that must first be implemented, so nothing can start yet.
-
 ### Start
 
 The commands are identical in PowerShell and Bash. Run them from the repository root:
@@ -271,7 +269,14 @@ PowerShell:
 .\mvnw.cmd verify
 ```
 
-Then run the commands from section 5 against the running stack.
+Tests against the running stack, in the lab folder. Scripts (`*.sh`) need Bash, on Windows Git Bash or WSL, and partly `jq`:
+
+```bash
+# all cases except failures
+./tests/smoke.sh
+# also stops the order service
+./tests/smoke.sh --with-failures
+```
 
 ### Stop and clean up
 

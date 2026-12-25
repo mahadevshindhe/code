@@ -2,6 +2,6 @@
 
 WireMock mappings for the inventory dependency.
 
-**Status**: placeholder; implementation follows in Phase 2.
+`/stock` answers after 20 ms and `/shipping-estimate` after 300 ms (exercise 5).
 
-Endpoints, configuration and acceptance criteria: [lab specification](../README.md#3-implementation-plan).
+Endpoints, configuration and acceptance criteria: [lab README](../README.md#3-implementation-plan).

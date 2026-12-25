@@ -1,0 +1,25 @@
+# Shared middlewares. Labels refer to them as <name>@file.
+http:
+  middlewares:
+    problem-body:
+      errors:
+        status: ["429", "500-599"]
+        service: stub
+        query: "/errors/{status}"
+    admin-auth:
+      basicAuth:
+        usersFile: /etc/traefik/certs/admin.htpasswd # created by traefik/setup.sh
+        removeHeader: true
+    local-only:
+      ipAllowList: # Docker replaces the address of the host by a private address
+        sourceRange: ["127.0.0.0/8", "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"]
+    # Exercise 6. The stub accepts "Authorization: Bearer lab-user-token".
+    lab-auth:
+      forwardAuth:
+        address: http://stub:8080/auth
+        authResponseHeaders: ["X-User-Id"] # replaces a value sent by the client
+  services:
+    stub:
+      loadBalancer:
+        servers:
+          - url: http://stub:8080

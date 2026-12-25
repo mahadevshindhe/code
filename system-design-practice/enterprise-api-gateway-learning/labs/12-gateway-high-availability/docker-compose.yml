@@ -1,5 +1,5 @@
 # Lab 12 - lab use only. Default credentials must not be used elsewhere.
-# Infrastructure starts by default; services built in Phase 2 use the profile "app".
+# Infrastructure starts by default; services built from source use the profile "app".
 name: gateway-lab-12
 
 services:
@@ -22,6 +22,14 @@ services:
   gateway-service:
     build: ./gateway-service
     profiles: ["app"]
+    environment:
+      REDIS_HOST: redis
+      BACKEND_URL: http://backend:8080
+    volumes:
+      - ./gateway-config:/config:ro # optional routes.yml
+    deploy:
+      replicas: 3
+    stop_grace_period: 30s # above the 20 s shutdown phase of the application
     depends_on:
       redis:
         condition: service_healthy
@@ -34,7 +42,18 @@ services:
       - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
     ports:
       - "127.0.0.1:8080:8080"
-    depends_on: [gateway-service]
+    depends_on:
+      gateway-service:
+        condition: service_healthy
+    networks: [backend]
+
+  # Load for the failure tests: docker compose run --rm k6
+  k6:
+    image: grafana/k6:2.4.0
+    profiles: ["test"]
+    command: ["run", "/tests/failover.js"]
+    volumes:
+      - ./tests:/tests:ro
     networks: [backend]
 
 networks:

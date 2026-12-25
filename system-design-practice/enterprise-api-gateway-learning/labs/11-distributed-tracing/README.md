@@ -1,13 +1,13 @@
 # Lab 11 – Distributed Tracing
 
-> **Phase 1**: this document is the specification. Application code is not implemented yet.
+> **Implemented.** This document is the specification, and the code in this folder is one solution. To practise, try an exercise first and compare afterwards.
 
 ## Implementation status
 
 - [x] Structure created
 - [x] Architecture documented
-- [ ] Implementation pending
-- [ ] Testing pending
+- [x] Implementation: Java tests that need no Docker pass
+- [ ] Run against the Compose stack (`tests/`)
 - [ ] Completed
 
 ## 1. Lab overview
@@ -129,8 +129,9 @@ Structure of each Java service:
 |---|---|
 | `*/src/main/resources/application.yml` | Service name, OTLP endpoint, sampling |
 | `../../docker/monitoring/otel-collector.yaml` | Receivers, processors, exporter |
+| `collector/tail-sampling.yaml` | Tail sampling for exercise 6 |
 
-Key properties to verify against the pinned Spring Boot version:
+Key properties:
 
 ```yaml
 management:
@@ -227,8 +228,6 @@ Export is asynchronous, so tests poll Jaeger with a time limit instead of assert
 
 ## 6. Execution
 
-Until the Java services exist, only the infrastructure can start: `docker compose up -d`. The full command works after implementation.
-
 ### Start
 
 The commands are identical in PowerShell and Bash. Run them from the repository root:
@@ -268,7 +267,18 @@ PowerShell:
 .\mvnw.cmd verify
 ```
 
-Then run the commands from section 5 against the running stack.
+Tests against the running stack, in the lab folder. Scripts (`*.sh`) need Bash, on Windows Git Bash or WSL, and partly `jq`:
+
+```bash
+# all test cases
+./tests/smoke.sh --with-failures
+# exercise 5
+PARALLEL_CALLS=true docker compose --profile app up -d
+# exercise 2
+BROKEN_PROPAGATION=true docker compose --profile app up -d
+# exercise 6
+docker compose -f docker-compose.yml -f compose.tail-sampling.yml --profile app up -d
+```
 
 ### Stop and clean up
 

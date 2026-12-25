@@ -1,0 +1,83 @@
+# Unit tests for docker/monitoring/alerts.yml, without waiting for real time to pass:
+# docker compose run --rm --no-deps --entrypoint promtool prometheus test rules ../tests/alerts.test.yml
+rule_files:
+  - /etc/prometheus/alerts.yml
+evaluation_interval: 15s
+tests:
+  - name: 10% errors fire after two minutes, not before
+    interval: 15s
+    input_series:
+      - series: spring_cloud_gateway_requests_seconds_count{outcome="SUCCESSFUL", routeId="payments"}
+        values: 0+90x40
+      - series: spring_cloud_gateway_requests_seconds_count{outcome="SERVER_ERROR", routeId="payments"}
+        values: 0+10x40
+    alert_rule_test:
+      - alertname: GatewayHighErrorRatio
+        eval_time: 1m
+        exp_alerts: []
+      - alertname: GatewayHighErrorRatio
+        eval_time: 5m
+        exp_alerts:
+          - exp_labels: { severity: page }
+            exp_annotations: { summary: More than 5% of gateway requests fail }
+
+  - name: 1% errors do not fire
+    interval: 15s
+    input_series:
+      - series: spring_cloud_gateway_requests_seconds_count{outcome="SUCCESSFUL", routeId="payments"}
+        values: 0+99x40
+      - series: spring_cloud_gateway_requests_seconds_count{outcome="SERVER_ERROR", routeId="payments"}
+        values: 0+1x40
+    alert_rule_test:
+      - alertname: GatewayHighErrorRatio
+        eval_time: 10m
+        exp_alerts: []
+
+  - name: only the slow route is reported
+    interval: 15s
+    input_series:
+      - series: spring_cloud_gateway_requests_seconds_bucket{le="0.3", routeId="orders"}
+        values: 0+100x60
+      - series: spring_cloud_gateway_requests_seconds_bucket{le="1.0", routeId="orders"}
+        values: 0+100x60
+      - series: spring_cloud_gateway_requests_seconds_bucket{le="+Inf", routeId="orders"}
+        values: 0+100x60
+      - series: spring_cloud_gateway_requests_seconds_bucket{le="0.3", routeId="payments"}
+        values: 0+50x60
+      - series: spring_cloud_gateway_requests_seconds_bucket{le="1.0", routeId="payments"}
+        values: 0+100x60
+      - series: spring_cloud_gateway_requests_seconds_bucket{le="+Inf", routeId="payments"}
+        values: 0+100x60
+    alert_rule_test:
+      - alertname: GatewayHighLatency
+        eval_time: 10m
+        exp_alerts:
+          - exp_labels: { severity: ticket, routeId: payments }
+            exp_annotations: { summary: p95 above 300 ms on route payments }
+
+  - name: missing metrics are an alert, not silence
+    interval: 15s
+    input_series:
+      - series: up{job="spring", instance="gateway-service:9000"}
+        values: 1x8 0x40
+    alert_rule_test:
+      - alertname: GatewayMetricsMissing
+        eval_time: 2m
+        exp_alerts: []
+      - alertname: GatewayMetricsMissing
+        eval_time: 6m
+        exp_alerts:
+          - exp_labels: { severity: page }
+            exp_annotations: { summary: Prometheus receives no metrics from the gateway }
+
+  - name: requests without a quota check are reported
+    interval: 15s
+    input_series:
+      - series: quota_store_errors_total{policy="orders-read"}
+        values: 0+10x40
+    alert_rule_test:
+      - alertname: QuotaStoreUnavailable
+        eval_time: 4m
+        exp_alerts:
+          - exp_labels: { severity: ticket }
+            exp_annotations: { summary: "Redis is unavailable, requests pass without a quota" }

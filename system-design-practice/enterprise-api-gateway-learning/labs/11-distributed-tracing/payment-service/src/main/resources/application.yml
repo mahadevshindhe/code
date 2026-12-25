@@ -1,0 +1,25 @@
+server:
+  port: 8083
+spring:
+  application:
+    name: payment-service
+  mvc:
+    problemdetails:
+      enabled: true
+  threads:
+    virtual:
+      enabled: true
+logging:
+  pattern:
+    correlation: "[%X{traceId:-}-%X{spanId:-}] [%X{correlationId:-}] "
+management:
+  server:
+    port: 9000 # not published by Compose
+  tracing:
+    sampling:
+      probability: ${TRACE_SAMPLING:1.0} # lab value; 10% or less is common in production
+  opentelemetry:
+    tracing:
+      export:
+        otlp:
+          endpoint: ${OTLP_ENDPOINT:http://localhost:4318/v1/traces}

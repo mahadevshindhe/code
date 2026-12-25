@@ -1,0 +1,81 @@
+server:
+  port: 8080
+spring:
+  application:
+    name: gateway-service
+  cloud:
+    gateway:
+      server:
+        webflux:
+          httpclient:
+            connect-timeout: 1000
+            response-timeout: 3s
+          routes:
+            # A version in the URI wins over the header, because these routes never look at the header.
+            - id: orders-uri-v2
+              uri: ${ORDER_V2_URL:http://localhost:8082}
+              predicates:
+                - Path=/api/v2/orders/**
+              filters:
+                - StripPrefix=2
+              metadata: { api-version: v2 }
+            - id: orders-uri-v1
+              uri: ${ORDER_V1_URL:http://localhost:8081}
+              predicates:
+                - Path=/api/v1/orders/**
+              filters: &to-v1
+                - StripPrefix=1
+                # "/v1/orders" for the adapter in order-service-v2, "/orders" for order-service-v1.
+                - RewritePath=^(/v1)?/orders, ${ORDER_V1_PATH:/orders}
+              metadata: { api-version: v1 }
+            - id: orders-header-v2
+              uri: ${ORDER_V2_URL:http://localhost:8082}
+              predicates:
+                - Path=/api/orders/**
+                - Header=X-API-Version, 2
+              filters:
+                - StripPrefix=1
+              metadata: { api-version: v2, selected-by-header: true }
+            - id: orders-header-v1
+              uri: ${ORDER_V1_URL:http://localhost:8081}
+              predicates:
+                - Path=/api/orders/**
+                - Header=X-API-Version, 1
+              filters: *to-v1
+              metadata: { api-version: v1, selected-by-header: true }
+            # Any other value of the header: VersionPolicyFilter answers 400 and nothing is called.
+            - id: orders-header-unsupported
+              uri: no://op
+              predicates:
+                - Path=/api/orders/**
+                - Header=X-API-Version
+              metadata: { api-version: unsupported, selected-by-header: true }
+            # No header: the oldest supported version, so that existing clients never change silently.
+            - id: orders-default
+              uri: ${ORDER_V1_URL:http://localhost:8081}
+              predicates:
+                - Path=/api/orders/**
+              filters: *to-v1
+              metadata: { api-version: v1, selected-by-header: true }
+lab:
+  versioning:
+    deprecated-at: 2027-01-01T00:00:00Z
+    # From this moment v1 answers 410. It is also the value of the Sunset header.
+    retired-at: ${V1_RETIRED_AT:2027-12-31T23:59:59Z}
+    # Optional announced interval in which v1 already answers 410 (exercise 6).
+    brown-out-from: ${V1_BROWN_OUT_FROM:}
+    brown-out-until: ${V1_BROWN_OUT_UNTIL:}
+    migration-url: https://developer.example.com/migrate-v2
+    # Known consumers for the usage metric. Everything else is counted as "unknown".
+    consumers: partner-a, partner-b, mobile-app
+management:
+  server:
+    port: 9000 # not published by Compose
+  endpoint:
+    health:
+      probes:
+        add-additional-paths: true # /livez and /readyz on port 8080
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus

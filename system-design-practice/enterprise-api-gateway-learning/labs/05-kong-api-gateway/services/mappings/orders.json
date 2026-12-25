@@ -1,0 +1,42 @@
+{
+  "mappings": [
+    {
+      "name": "fails loudly if a credential or an internal header reaches the backend",
+      "priority": 1,
+      "request": { "urlPathPattern": "/orders.*", "headers": { "apikey": { "matches": ".*" } } },
+      "response": { "status": 500, "body": "The API key was forwarded." }
+    },
+    {
+      "priority": 1,
+      "request": { "urlPathPattern": "/orders.*", "headers": { "X-Internal-Debug": { "matches": ".*" } } },
+      "response": { "status": 500, "body": "An internal header was forwarded." }
+    },
+    {
+      "request": { "method": "GET", "urlPathPattern": "/orders/[0-9]+" },
+      "response": {
+        "headers": {
+          "Content-Type": "application/json",
+          "X-Served-By": "{{systemValue type='ENVIRONMENT' key='INSTANCE'}}",
+          "X-Received-Tier": "{{request.headers.X-Merchant-Tier}}"
+        },
+        "body": "{\"id\":\"{{request.pathSegments.[1]}}\",\"status\":\"CONFIRMED\"}"
+      }
+    },
+    {
+      "request": { "method": "POST", "urlPath": "/orders" },
+      "response": {
+        "status": 201,
+        "headers": { "Content-Type": "application/json", "Location": "/merchant/v1/orders/1002" },
+        "body": "{\"id\":\"1002\",\"status\":\"CONFIRMED\"}"
+      }
+    },
+    {
+      "request": { "method": "GET", "urlPath": "/status" },
+      "response": { "headers": { "Content-Type": "application/json" }, "body": "{\"status\":\"operational\"}" }
+    },
+    {
+      "request": { "method": "GET", "urlPath": "/health" },
+      "response": { "status": 200 }
+    }
+  ]
+}

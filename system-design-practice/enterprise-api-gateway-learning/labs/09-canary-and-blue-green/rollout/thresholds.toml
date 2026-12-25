@@ -1,0 +1,11 @@
+# Rules for rollout.py. TOML, because Python reads it without an additional library.
+steps = [5, 25, 50, 100]          # percent
+observation_seconds = 120         # per step; use much longer periods in production
+max_step_seconds = 300            # no clear verdict by then: roll back
+poll_seconds = 10
+
+min_requests = 200                # canary requests needed to promote
+min_requests_to_judge = 50        # canary requests needed to roll back
+max_error_ratio_difference = 0.005 # 0.5 percentage points above stable
+max_p95_ratio = 1.2
+min_p95_difference_seconds = 0.05 # smaller differences are noise when both versions are fast

@@ -1,5 +1,4 @@
 # Lab 06 - lab use only. Default credentials must not be used elsewhere.
-# Infrastructure starts by default; services built in Phase 2 use the profile "app".
 name: gateway-lab-06
 
 services:
@@ -31,6 +30,13 @@ services:
     networks: [backend]
 
   promo-v1:
+    image: wiremock/wiremock:3.13.3
+    volumes:
+      - ./services/v1:/home/wiremock
+    networks: [backend]
+
+  # Second node of the same upstream, for load balancing and failover.
+  promo-v1b:
     image: wiremock/wiremock:3.13.3
     volumes:
       - ./services/v1:/home/wiremock

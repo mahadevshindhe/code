@@ -1,11 +1,18 @@
 # Lab 08 - lab use only. Default credentials must not be used elsewhere.
-# Infrastructure starts by default; services built in Phase 2 use the profile "app".
+# All services are built from source and use the profile "app".
 name: gateway-lab-08
 
 services:
   gateway-service:
     build: ./gateway-service
     profiles: ["app"]
+    environment:
+      ORDER_V1_URL: http://order-service-v1:8081
+      ORDER_V2_URL: http://order-service-v2:8082
+      # Exercise 6, for example: V1_RETIRED_AT=2020-01-01T00:00:00Z
+      V1_RETIRED_AT: ${V1_RETIRED_AT:-2027-12-31T23:59:59Z}
+      V1_BROWN_OUT_FROM: ${V1_BROWN_OUT_FROM:-}
+      V1_BROWN_OUT_UNTIL: ${V1_BROWN_OUT_UNTIL:-}
     ports:
       - "127.0.0.1:8080:8080"
     networks: [backend]
@@ -19,6 +26,14 @@ services:
     build: ./order-service-v2
     profiles: ["app"]
     networks: [backend]
+
+  # Used by tests/contract-diff.sh
+  contract-diff:
+    image: tufin/oasdiff:v1.46.0
+    profiles: ["test"]
+    command: ["breaking", "/contracts/orders-v1.base.yaml", "/contracts/orders-v1.yaml", "--fail-on", "ERR"]
+    volumes:
+      - ./contracts:/contracts:ro
 
 networks:
   backend:

@@ -6,4 +6,4 @@
 - Scripts in `/docker-entrypoint-initdb.d` run only with an empty volume.
 - Keycloak uses its own database.
 
-For Lab 13, an initialisation script will create the databases `customer`, `orders` and `payment` with separate users. It is part of the implementation.
+Example: [Lab 13](../../labs/13-enterprise-api-platform/platform/postgres/init.sh) creates the databases `customer`, `orders` and `payment` with separate users.

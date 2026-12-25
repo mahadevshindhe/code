@@ -24,20 +24,19 @@ Everything outside the entry points is unreachable from the host. This is a netw
 
 - **Gateway weights rather than replica counts**, giving exact percentages independent of instance numbers.
 - **Concurrent baseline**, so daily variation affects both versions.
-- **Weight update mechanism** (refreshable configuration or route API) is chosen at implementation; it must reach every gateway instance.
+- **Weight update through an actuator endpoint** (`/actuator/canary`) on the private management port, protected by a password and logged. The weight is held in the memory of one gateway; several instances need a shared store.
 
 ## Failure behaviour
 
 | Failure | Expected behaviour |
 |---|---|
 | Canary fails | Weight 0 |
-| Script fails midway | Weight stays; a maximum duration triggers rollback |
+| Script fails midway | The script sets the weight to 0 before it ends. If it is killed (`SIGKILL`), the weight stays |
 | Gateways disagree on weight | Brief deviation; verify convergence |
 
-Verify each row by the failure scenarios in the [test cases](../README.md#5-testing), and record deviations here during implementation.
+Verify each row by the failure scenarios in the [test cases](../README.md#5-testing), and record deviations here.
 
-## Open points for implementation
+## Open points
 
-- Confirm property names and image behaviour against the pinned versions.
+- Run the stack and the scripts in `tests/`; the behaviour of the container images has not been verified yet.
 - Replace assumed limits and timeouts by measured values.
-- Record deviations from this specification with a reason.

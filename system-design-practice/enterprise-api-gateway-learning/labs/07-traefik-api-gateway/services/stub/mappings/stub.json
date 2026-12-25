@@ -1,0 +1,24 @@
+{
+  "mappings": [
+    {
+      "name": "forwardAuth: accepted",
+      "priority": 1,
+      "request": { "urlPath": "/auth", "headers": { "Authorization": { "equalTo": "Bearer lab-user-token" } } },
+      "response": { "status": 200, "headers": { "X-User-Id": "alice" } }
+    },
+    {
+      "name": "forwardAuth: rejected",
+      "request": { "urlPath": "/auth" },
+      "response": { "status": 401, "headers": { "WWW-Authenticate": "Bearer" } }
+    },
+    {
+      "name": "body for the errors middleware; Traefik keeps the original status",
+      "request": { "urlPathPattern": "/errors/[0-9]+" },
+      "response": {
+        "headers": { "Content-Type": "application/problem+json" },
+        "body": "{\"type\":\"about:blank\",\"status\":{{request.pathSegments.[1]}},\"detail\":\"The request could not be completed.\"}",
+        "transformers": ["response-template"]
+      }
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+# Exercise 6: a valid file with a wrong backend port. The instance starts and reports "ready",
+# so only the smoke test of tests/rolling-update.sh notices the mistake.
+#   cp gateway-config/faulty-routes.example.yml gateway-config/routes.yml && ./tests/rolling-update.sh
+# Afterwards delete gateway-config/routes.yml. The routes inside the application apply again.
+spring:
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: quotes
+              uri: http://backend:9999
+              predicates:
+                - Path=/api/v1/quotes
+              filters:
+                - StripPrefix=2

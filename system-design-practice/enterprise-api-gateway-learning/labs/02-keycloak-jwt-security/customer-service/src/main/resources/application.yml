@@ -1,0 +1,21 @@
+server:
+  port: 8081
+spring:
+  application:
+    name: customer-service
+  mvc:
+    problemdetails:
+      enabled: true
+  threads:
+    virtual:
+      enabled: true
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${JWT_ISSUER:http://localhost:8180/realms/gateway-lab}
+          jwk-set-uri: ${JWKS_URI:http://localhost:8180/realms/gateway-lab/protocol/openid-connect/certs}
+          audiences: meridian-api
+logging:
+  pattern:
+    correlation: "[%X{correlationId:-}] "

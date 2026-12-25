@@ -1,13 +1,13 @@
 # Lab 05 – Kong Gateway OSS
 
-> **Phase 1**: this document is the specification. Application code is not implemented yet.
+> **Implemented.** This document is the specification, and the code in this folder is one solution. To practise, try an exercise first and compare afterwards.
 
 ## Implementation status
 
 - [x] Structure created
 - [x] Architecture documented
-- [ ] Implementation pending
-- [ ] Testing pending
+- [x] Implementation: configuration parses; Compose file is valid
+- [ ] Run against the Compose stack (`tests/`)
 - [ ] Completed
 
 ## 1. Lab overview
@@ -138,7 +138,7 @@ services:
 |---|---|
 | `declarative-config/kong.yml` | Services, routes, upstreams, consumers, plugins |
 | `services/mappings/*.json` | Backend stubs |
-| `.env` (not committed) | API keys, referenced through Kong's environment vault |
+| `.env` (not committed) | API keys, copied from `.env.example`. `kong/start.sh` inserts them, because the key of a `key-auth` credential cannot be a vault reference |
 
 ### Docker services
 
@@ -177,7 +177,7 @@ services:
 4. **Rate limiting.** Apply different limits per consumer with the `redis` policy; compare with `local`.
 5. **Transformation.** Add `X-Merchant-Tier` and remove an internal header.
 6. **Health checks.** Configure active and passive checks, stop one target, and observe the traffic.
-7. **Configuration pipeline.** Validate with `kong config parse`, reload through `/config`, and roll back a faulty change.
+7. **Configuration pipeline.** Validate with `kong config parse`, reload through `/config` (`kong/reload.sh`), and roll back a faulty change.
 
 ## 5. Testing
 
@@ -224,12 +224,11 @@ P = positive, N = negative, F = failure scenario.
 
 ## 6. Execution
 
-All containers use ready-made images, so the stack can start now. Until the lab is implemented, only the baseline configuration is active and the API calls below do not succeed yet.
-
 Create a `.env` file in the lab folder first (it is ignored by Git):
 
 ```dotenv
 MERCHANT_A_KEY=<random value>
+MERCHANT_B_KEY=<random value>
 ```
 
 Docker Compose reads this file, but your shell does not. Set the same variables in the shell before running the test commands.
@@ -260,7 +259,16 @@ docker compose exec kong kong health
 
 ### Run the tests
 
-Run the commands from section 5 against the running stack. Automated tests are added to `tests/` during implementation.
+Tests against the running stack, in the lab folder. Scripts (`*.sh`) need Bash, on Windows Git Bash or WSL, and partly `jq`:
+
+```bash
+# all test cases
+./tests/smoke.sh --with-failures
+# configuration check for CI, needs no running stack
+./tests/validate-config.sh
+# activates a changed kong.yml without a restart
+./kong/reload.sh
+```
 
 ### Stop and clean up
 

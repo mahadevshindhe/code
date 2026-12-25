@@ -20,6 +20,14 @@ groups:
           severity: ticket
         annotations:
           summary: "p95 above 300 ms on route {{ $labels.routeId }}"
+      - alert: QuotaStoreUnavailable
+        # Lab 13 counts every request that passed without a quota check.
+        expr: sum(rate(quota_store_errors_total[1m])) > 0
+        for: 1m
+        labels:
+          severity: ticket
+        annotations:
+          summary: Redis is unavailable, requests pass without a quota
       - alert: GatewayMetricsMissing
         expr: absent(up{job="spring", instance="gateway-service:9000"} == 1)
         for: 2m

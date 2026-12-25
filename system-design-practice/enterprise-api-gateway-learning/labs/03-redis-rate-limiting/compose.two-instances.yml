@@ -1,0 +1,9 @@
+# Exercise 5: a second gateway that shares the quotas through Redis.
+# docker compose -f docker-compose.yml -f compose.two-instances.yml --profile app up -d --build
+services:
+  gateway-service-2:
+    extends:
+      file: docker-compose.yml
+      service: gateway-service
+    ports: !override
+      - "127.0.0.1:8081:8080"

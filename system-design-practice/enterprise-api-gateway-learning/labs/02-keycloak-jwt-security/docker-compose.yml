@@ -1,5 +1,5 @@
 # Lab 02 - lab use only. Default credentials must not be used elsewhere.
-# Infrastructure starts by default; services built in Phase 2 use the profile "app".
+# Infrastructure starts by default; services built from source use the profile "app".
 name: gateway-lab-02
 
 services:
@@ -31,6 +31,8 @@ services:
       KC_HOSTNAME: http://localhost:8180
       KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
       KC_HEALTH_ENABLED: "true"
+      # Placeholder in the realm file
+      MERIDIAN_BATCH_SECRET: ${MERIDIAN_BATCH_SECRET:-lab-only}
     ports:
       - "127.0.0.1:8180:8080"
     volumes:
@@ -50,6 +52,9 @@ services:
   gateway-service:
     build: ./gateway-service
     profiles: ["app"]
+    environment:
+      CUSTOMER_SERVICE_URL: http://customer-service:8081
+      JWKS_URI: http://keycloak:8080/realms/gateway-lab/protocol/openid-connect/certs
     ports:
       - "127.0.0.1:8080:8080"
     depends_on:
@@ -60,6 +65,8 @@ services:
   customer-service:
     build: ./customer-service
     profiles: ["app"]
+    environment:
+      JWKS_URI: http://keycloak:8080/realms/gateway-lab/protocol/openid-connect/certs
     depends_on:
       keycloak:
         condition: service_healthy

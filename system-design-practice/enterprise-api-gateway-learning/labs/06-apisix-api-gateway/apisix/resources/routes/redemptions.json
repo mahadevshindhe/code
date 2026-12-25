@@ -1,0 +1,11 @@
+{
+  "desc": "limit-req smooths: 5 requests/s, up to 5 more are delayed, the rest is rejected",
+  "uri": "/promo/v1/redemptions",
+  "methods": ["POST"],
+  "upstream_id": "promo-v1",
+  "plugins": {
+    "key-auth": { "header": "apikey", "hide_credentials": true },
+    "proxy-rewrite": { "regex_uri": ["^/promo/v1/(.*)", "/$1"] },
+    "limit-req": { "rate": 5, "burst": 5, "key_type": "var", "key": "consumer_name", "rejected_code": 429 }
+  }
+}

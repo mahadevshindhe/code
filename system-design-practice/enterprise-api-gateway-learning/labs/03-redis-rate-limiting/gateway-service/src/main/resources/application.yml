@@ -1,0 +1,94 @@
+server:
+  port: 8080
+spring:
+  application:
+    name: gateway-service
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      # A slow Redis must not stall all traffic: give up quickly, then apply the failure policy.
+      connect-timeout: 100ms
+      timeout: 100ms
+  cloud:
+    gateway:
+      server:
+        webflux:
+          httpclient:
+            connect-timeout: 1000
+            response-timeout: 3s
+          routes:
+            - id: quotes
+              uri: ${BACKEND_URL:http://localhost:8090}
+              predicates:
+                - Path=/api/v1/quotes
+                - Method=GET
+              filters:
+                - StripPrefix=2
+                # No policy: the client's plan decides. Fails open.
+                - name: Quota
+                  args:
+                    key: CLIENT
+            - id: profile
+              uri: ${BACKEND_URL:http://localhost:8090}
+              predicates:
+                - Path=/api/v1/profile
+                - Method=GET
+              filters:
+                - StripPrefix=2
+                - name: Quota
+                  args:
+                    key: USER
+                    policy: profile
+            - id: exports
+              uri: ${BACKEND_URL:http://localhost:8090}
+              predicates:
+                - Path=/api/v1/exports
+                - Method=POST
+              filters:
+                - StripPrefix=2
+                # Exports are expensive: without a working limiter they are refused.
+                - name: Quota
+                  args:
+                    key: CLIENT
+                    policy: exports
+                    fail-closed: true
+            - id: public-rates
+              uri: ${BACKEND_URL:http://localhost:8090}
+              predicates:
+                - Path=/api/v1/public/rates
+                - Method=GET
+              filters:
+                - StripPrefix=2
+                - name: Quota
+                  args:
+                    key: IP
+                    policy: anonymous
+lab:
+  quota:
+    store: ${QUOTA_STORE:redis} # "memory" shows why local counters fail with two instances
+    # Number of proxies in front of the gateway that set X-Forwarded-For. 0 ignores the header.
+    trusted-proxy-hops: 0
+    policies:
+      anonymous: { replenish-rate: 1, burst-capacity: 5 }
+      basic: { replenish-rate: 5, burst-capacity: 10 }
+      premium: { replenish-rate: 50, burst-capacity: 100 }
+      profile: { replenish-rate: 5, burst-capacity: 5 }
+      # One token per second, 60 tokens per request: one request per minute.
+      exports: { replenish-rate: 1, burst-capacity: 60, requested-tokens: 60 }
+    # Simulated customer database: client ID to plan.
+    clients:
+      basic-1: basic
+      basic-2: basic
+      premium-1: premium
+management:
+  server:
+    port: 9000 # not published by Compose
+  endpoint:
+    health:
+      probes:
+        add-additional-paths: true # /livez and /readyz on port 8080
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus

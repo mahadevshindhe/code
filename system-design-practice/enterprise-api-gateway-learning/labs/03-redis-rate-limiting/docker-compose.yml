@@ -1,11 +1,13 @@
 # Lab 03 - lab use only. Default credentials must not be used elsewhere.
-# Infrastructure starts by default; services built in Phase 2 use the profile "app".
+# Infrastructure starts by default; services built from source use the profile "app".
 name: gateway-lab-03
 
 services:
   redis:
     image: redis:8.12.2-alpine
-    command: ["redis-server", "--save", "", "--maxmemory", "128mb", "--maxmemory-policy", "volatile-ttl"]
+    command: ["redis-server", "/etc/redis/redis.conf"]
+    volumes:
+      - ./redis/redis.conf:/etc/redis/redis.conf:ro
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -22,11 +24,24 @@ services:
   gateway-service:
     build: ./gateway-service
     profiles: ["app"]
+    environment:
+      REDIS_HOST: redis
+      BACKEND_URL: http://backend:8080
+      QUOTA_STORE: ${QUOTA_STORE:-redis} # "memory" for the comparison in exercise 5
     ports:
       - "127.0.0.1:8080:8080"
     depends_on:
       redis:
         condition: service_healthy
+    networks: [backend]
+
+  # Load test: docker compose run --rm k6
+  k6:
+    image: grafana/k6:2.4.0
+    profiles: ["test"]
+    command: ["run", "/tests/load.js"]
+    volumes:
+      - ./tests:/tests:ro
     networks: [backend]
 
 networks:

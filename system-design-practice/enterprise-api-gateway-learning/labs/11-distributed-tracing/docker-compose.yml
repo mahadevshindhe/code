@@ -1,5 +1,5 @@
 # Lab 11 - lab use only. Default credentials must not be used elsewhere.
-# Infrastructure starts by default; services built in Phase 2 use the profile "app".
+# Infrastructure starts by default; services built from source use the profile "app".
 name: gateway-lab-11
 
 services:
@@ -26,6 +26,10 @@ services:
   gateway-service:
     build: ./gateway-service
     profiles: ["app"]
+    environment:
+      ORDER_SERVICE_URL: http://order-service:8082
+      OTLP_ENDPOINT: http://otel-collector:4318/v1/traces
+      TRACE_SAMPLING: ${TRACE_SAMPLING:-1.0}
     ports:
       - "127.0.0.1:8080:8080"
     networks: [backend]
@@ -33,11 +37,21 @@ services:
   order-service:
     build: ./order-service
     profiles: ["app"]
+    environment:
+      INVENTORY_URL: http://inventory:8080
+      PAYMENT_URL: http://payment-service:8083
+      PARALLEL_CALLS: ${PARALLEL_CALLS:-false} # exercise 5
+      BROKEN_PROPAGATION: ${BROKEN_PROPAGATION:-false} # exercise 2
+      OTLP_ENDPOINT: http://otel-collector:4318/v1/traces
+      TRACE_SAMPLING: ${TRACE_SAMPLING:-1.0}
     networks: [backend]
 
   payment-service:
     build: ./payment-service
     profiles: ["app"]
+    environment:
+      OTLP_ENDPOINT: http://otel-collector:4318/v1/traces
+      TRACE_SAMPLING: ${TRACE_SAMPLING:-1.0}
     networks: [backend]
 
 networks:

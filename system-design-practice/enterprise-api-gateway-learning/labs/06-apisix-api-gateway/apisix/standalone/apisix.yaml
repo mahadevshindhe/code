@@ -1,0 +1,54 @@
+# The same routes as in ../resources, as one file. APISIX ignores the file without the last line.
+upstreams:
+  - id: promo-v1
+    type: roundrobin
+    nodes: { "promo-v1:8080": 1, "promo-v1b:8080": 1 }
+    retries: 1
+    timeout: { connect: 1, send: 3, read: 3 }
+  - id: promo-v2
+    type: roundrobin
+    nodes: { "promo-v2:8080": 1 }
+    timeout: { connect: 1, send: 3, read: 3 }
+consumers:
+  - username: partner
+    plugins:
+      key-auth: { key: "${{PARTNER_KEY}}" }
+routes:
+  - id: offers
+    uri: /promo/v1/offers
+    methods: [GET]
+    upstream_id: promo-v1
+    plugins:
+      proxy-rewrite: { regex_uri: ["^/promo/v1/(.*)", "/$1"] }
+      traffic-split:
+        rules:
+          - weighted_upstreams:
+              - { upstream_id: promo-v2, weight: 10 }
+              - { weight: 90 }
+  - id: partner-offers
+    uri: /promo/v1/partner-offers
+    methods: [GET]
+    upstream_id: promo-v1
+    plugins:
+      key-auth: { header: apikey, hide_credentials: true }
+      proxy-rewrite: { regex_uri: ["^/promo/v1/(.*)", "/$1"] }
+      limit-count:
+        count: 10
+        time_window: 60
+        key_type: var
+        key: consumer_name
+        rejected_code: 429
+        policy: redis
+        redis_host: redis
+        redis_port: 6379
+        redis_timeout: 200
+        allow_degradation: true
+  - id: redemptions
+    uri: /promo/v1/redemptions
+    methods: [POST]
+    upstream_id: promo-v1
+    plugins:
+      key-auth: { header: apikey, hide_credentials: true }
+      proxy-rewrite: { regex_uri: ["^/promo/v1/(.*)", "/$1"] }
+      limit-req: { rate: 5, burst: 5, key_type: var, key: consumer_name, rejected_code: 429 }
+#END

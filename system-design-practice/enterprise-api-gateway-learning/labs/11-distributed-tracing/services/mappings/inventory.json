@@ -1,0 +1,12 @@
+{
+  "mappings": [
+    {
+      "request": { "method": "GET", "urlPath": "/stock" },
+      "response": { "fixedDelayMilliseconds": 20, "jsonBody": { "available": true }, "headers": { "Content-Type": "application/json" } }
+    },
+    {
+      "request": { "method": "GET", "urlPath": "/shipping-estimate" },
+      "response": { "fixedDelayMilliseconds": 300, "jsonBody": { "days": 2 }, "headers": { "Content-Type": "application/json" } }
+    }
+  ]
+}

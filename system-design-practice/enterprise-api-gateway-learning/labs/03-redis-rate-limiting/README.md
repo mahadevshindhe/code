@@ -1,13 +1,13 @@
 # Lab 03 – Redis Rate Limiting
 
-> **Phase 1**: this document is the specification. Application code is not implemented yet.
+> **Implemented.** This document is the specification, and the code in this folder is one solution. To practise, try an exercise first and compare afterwards.
 
 ## Implementation status
 
 - [x] Structure created
 - [x] Architecture documented
-- [ ] Implementation pending
-- [ ] Testing pending
+- [x] Implementation: Java tests that need no Docker pass
+- [ ] Run against the Compose stack (`tests/`)
 - [ ] Completed
 
 ## 1. Lab overview
@@ -226,8 +226,6 @@ Assert ranges and not exact counts, because the bucket refills while the test ru
 
 ## 6. Execution
 
-Until the Java services exist, only the infrastructure can start: `docker compose up -d`. The full command works after implementation.
-
 ### Start
 
 The commands are identical in PowerShell and Bash. Run them from the repository root:
@@ -241,10 +239,10 @@ docker compose --profile app up -d --build
 
 ```bash
 docker compose ps
-curl http://localhost:8080/actuator/health
+curl http://localhost:8080/readyz
 ```
 
-In PowerShell, use `curl.exe http://localhost:8080/actuator/health`.
+In PowerShell, use `curl.exe http://localhost:8080/readyz`.
 
 ### URLs
 
@@ -269,7 +267,18 @@ PowerShell:
 .\mvnw.cmd verify
 ```
 
-Then run the commands from section 5 against the running stack.
+Tests against the running stack, in the lab folder. Scripts (`*.sh`) need Bash, on Windows Git Bash or WSL, and partly `jq`:
+
+```bash
+# quotas, then a Redis outage
+./tests/smoke.sh --with-failures
+# load test for one gateway
+docker compose run --rm k6
+# exercise 5: second gateway on port 8081
+docker compose -f docker-compose.yml -f compose.two-instances.yml --profile app up -d --build
+# the same quota over both
+docker compose run --rm -e BASE_URLS=http://gateway-service:8080,http://gateway-service-2:8080 k6
+```
 
 ### Stop and clean up
 

@@ -1,0 +1,36 @@
+server:
+  port: 8082
+spring:
+  application:
+    name: order-service
+  mvc:
+    problemdetails:
+      enabled: true
+  http:
+    clients:
+      connect-timeout: 500ms
+      read-timeout: 3s
+  threads:
+    virtual:
+      enabled: true
+lab:
+  inventory-url: ${INVENTORY_URL:http://localhost:8091}
+  payment-url: ${PAYMENT_URL:http://localhost:8083}
+  # Exercise 5: call inventory and shipping one after the other, or at the same time.
+  parallel-calls: ${PARALLEL_CALLS:false}
+  # Exercise 2: true uses an HTTP client without instrumentation, and the trace breaks.
+  broken-propagation: ${BROKEN_PROPAGATION:false}
+logging:
+  pattern:
+    correlation: "[%X{traceId:-}-%X{spanId:-}] [%X{correlationId:-}] "
+management:
+  server:
+    port: 9000 # not published by Compose
+  tracing:
+    sampling:
+      probability: ${TRACE_SAMPLING:1.0} # lab value; 10% or less is common in production
+  opentelemetry:
+    tracing:
+      export:
+        otlp:
+          endpoint: ${OTLP_ENDPOINT:http://localhost:4318/v1/traces}

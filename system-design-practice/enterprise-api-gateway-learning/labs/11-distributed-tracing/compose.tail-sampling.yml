@@ -1,0 +1,7 @@
+# Exercise 6. The services must send all traces (TRACE_SAMPLING=1.0, the default).
+# docker compose -f docker-compose.yml -f compose.tail-sampling.yml --profile app up -d
+services:
+  otel-collector:
+    command: ["--config=/etc/otelcol/config.yaml", "--config=/etc/otelcol/tail-sampling.yaml"]
+    volumes:
+      - ./collector/tail-sampling.yaml:/etc/otelcol/tail-sampling.yaml:ro

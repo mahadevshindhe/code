@@ -1,5 +1,5 @@
 # Lab 09 - lab use only. Default credentials must not be used elsewhere.
-# Infrastructure starts by default; services built in Phase 2 use the profile "app".
+# Infrastructure starts by default; services built from source use the profile "app".
 name: gateway-lab-09
 
 services:
@@ -18,8 +18,7 @@ services:
   prometheus:
     image: prom/prometheus:v3.17.0
     volumes:
-      - ../../docker/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
-      - ../../docker/monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - ./rollout/prometheus.yml:/etc/prometheus/prometheus.yml:ro
     ports:
       - "127.0.0.1:9090:9090"
     networks: [backend]
@@ -27,8 +26,36 @@ services:
   gateway-service:
     build: ./gateway-service
     profiles: ["app"]
+    environment:
+      PRICING_STABLE_URL: http://pricing-stable:8080
+      PRICING_CANARY_URL: http://pricing-canary:8080
+      CANARY_ASSIGNMENT: ${CANARY_ASSIGNMENT:-random} # "sticky" for exercise 7
+      RELEASE_PASSWORD: ${RELEASE_PASSWORD:-lab-only}
     ports:
       - "127.0.0.1:8080:8080"
+    networks: [backend]
+
+  # docker compose run --rm rollout          automatic rollout
+  # docker compose run --rm rollout set 100  one manual step
+  rollout:
+    image: python:3.14.11-alpine
+    profiles: ["test"]
+    entrypoint: ["python", "/rollout/rollout.py"]
+    command: ["run"]
+    stop_signal: SIGINT # lets the script set the weight back to 0
+    environment:
+      RELEASE_PASSWORD: ${RELEASE_PASSWORD:-lab-only}
+    volumes:
+      - ./rollout:/rollout:ro
+    networks: [backend]
+
+  # Traffic: docker compose run --rm k6
+  k6:
+    image: grafana/k6:2.4.0
+    profiles: ["test"]
+    command: ["run", "/tests/load.js"]
+    volumes:
+      - ./tests:/tests:ro
     networks: [backend]
 
 networks:

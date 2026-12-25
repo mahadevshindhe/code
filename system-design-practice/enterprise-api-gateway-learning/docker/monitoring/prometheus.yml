@@ -1,4 +1,4 @@
-# Shared by Labs 09, 10 and 13. Targets that a lab does not contain are shown as down.
+# Scrape configuration of Lab 13. Labs 09 and 10 contain their own, shorter list.
 global:
   scrape_interval: 15s
   evaluation_interval: 15s

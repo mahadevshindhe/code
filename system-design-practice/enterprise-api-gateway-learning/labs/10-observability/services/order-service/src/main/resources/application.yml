@@ -1,0 +1,22 @@
+server:
+  port: 8082
+spring:
+  application:
+    name: order-service
+  mvc:
+    problemdetails:
+      enabled: true
+  threads:
+    virtual:
+      enabled: true
+logging:
+  structured:
+    format:
+      console: ecs # one JSON object per line
+management:
+  server:
+    port: 9000 # not published by Compose
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus

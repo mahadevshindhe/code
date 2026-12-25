@@ -1,13 +1,13 @@
 # Lab 13 – Enterprise API Platform
 
-> **Phase 1**: this document is the specification. Application code is not implemented yet.
+> **Implemented.** This document is the specification, and the code in this folder is one solution. To practise, try an exercise first and compare afterwards.
 
 ## Implementation status
 
 - [x] Structure created
 - [x] Architecture documented
-- [ ] Implementation pending
-- [ ] Testing pending
+- [x] Implementation: Java tests that need no Docker pass
+- [ ] Run against the Compose stack (`tests/`)
 - [ ] Completed
 
 ## 1. Lab overview
@@ -56,7 +56,7 @@ flowchart TB
   G --> CS["customer-service"]
   G --> O1["order-service"]
   G --> PS["payment-service"]
-  O1 --> PS
+  PS -->|"check order and amount"| O1
   PS --> EX["Payment provider stub"]
   CS & O1 & PS --> DB[("PostgreSQL<br/>one database per service")]
   G -.-> K["Keycloak"]
@@ -79,6 +79,7 @@ sequenceDiagram
   G->>G: Validate token and role
   G->>R: Check quota
   G->>P: Forward with traceparent
+  P->>P: Check order and amount at the order service
   P->>D: Insert key and PENDING payment
   alt Key already exists
     P-->>C: Stored result
@@ -121,7 +122,11 @@ Location: /api/v2/payments/p-77
 {"id":"p-77","status":"CAPTURED"}
 ```
 
-If the provider does not answer in time, the response is `202 Accepted` with status `PENDING`. A reconciliation job determines the final result.
+If the provider does not answer in time, the response is `202 Accepted` with status `PENDING`. A reconciliation job determines the final result after 30 to 40 seconds.
+
+The provider stub reacts to the amount. The lab contains matching orders of `alice`: `1010` (13.00, declined), `1011` (20.00, timeout) and `1012` (50.00, provider error).
+
+The idempotency key protects against repeated requests. It does not prevent two deliberate payments for one order with different keys; a real platform needs a rule for that.
 
 ## 3. Implementation plan
 
@@ -157,7 +162,8 @@ Structure of each Java service:
 |---|---|
 | `gateway-service/.../application.yml` | Routes, security, quotas, resilience |
 | `*-service/src/main/resources/db/migration/` | Flyway migrations |
-| `platform/keycloak/` | Realm based on Lab 02 |
+| `platform/keycloak/` | Realm based on Lab 02 with the roles `customer` and `merchant` |
+| `platform/postgres/init.sh` | One database and one user per service |
 | `provider-stub/mappings/` | Success, decline, delay, error |
 | `../../docker/monitoring/` | Prometheus, alerts, collector |
 
@@ -195,7 +201,7 @@ Structure of each Java service:
 
 - Token validation at gateway and service; ownership checks in services.
 - One database and one database user per service.
-- No card data: the platform stores only a provider token.
+- No card data: the platform stores only its own payment ID, which is also the reference at the provider.
 - Append-only audit entries for payment state changes.
 - All secrets from the environment.
 
@@ -262,8 +268,6 @@ P = positive, N = negative, F = failure scenario.
 
 ## 6. Execution
 
-Until the Java services exist, only the infrastructure can start: `docker compose up -d`. The full command works after implementation.
-
 ### Start
 
 The commands are identical in PowerShell and Bash. Run them from the repository root:
@@ -306,7 +310,14 @@ PowerShell:
 .\mvnw.cmd verify
 ```
 
-Then run the commands from section 5 against the running stack.
+Tests against the running stack, in the lab folder. Scripts (`*.sh`) need Bash, on Windows Git Bash or WSL, and partly `jq`:
+
+```bash
+# complete journey and failures; takes about two minutes
+./tests/smoke.sh --with-failures
+# load test, 10 minutes
+docker compose run --rm k6
+```
 
 ### Stop and clean up
 

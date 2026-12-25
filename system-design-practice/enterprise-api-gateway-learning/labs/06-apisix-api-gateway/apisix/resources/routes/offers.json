@@ -1,0 +1,19 @@
+{
+  "desc": "Public. apisix/split.sh changes the two weights",
+  "uri": "/promo/v1/offers",
+  "methods": ["GET"],
+  "upstream_id": "promo-v1",
+  "plugins": {
+    "proxy-rewrite": { "regex_uri": ["^/promo/v1/(.*)", "/$1"] },
+    "traffic-split": {
+      "rules": [
+        {
+          "weighted_upstreams": [
+            { "upstream_id": "promo-v2", "weight": 10 },
+            { "weight": 90 }
+          ]
+        }
+      ]
+    }
+  }
+}

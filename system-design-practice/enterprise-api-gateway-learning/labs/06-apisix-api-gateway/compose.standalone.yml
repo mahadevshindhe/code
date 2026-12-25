@@ -1,0 +1,17 @@
+# Exercise 7: APISIX without etcd and Admin API.
+# docker compose -f docker-compose.yml -f compose.standalone.yml up -d
+services:
+  etcd:
+    profiles: ["not-needed-in-standalone-mode"]
+  apisix:
+    environment:
+      PARTNER_KEY: ${PARTNER_KEY:?set PARTNER_KEY in .env}
+    # After an edit run: docker compose ... restart apisix. Editors that replace the file break its mount.
+    volumes: !override
+      - ./apisix/standalone/config.yaml:/usr/local/apisix/conf/config.yaml:ro
+      - ./apisix/standalone/apisix.yaml:/usr/local/apisix/conf/apisix.yaml:ro
+    ports: !override
+      - "127.0.0.1:9080:9080"
+    depends_on: !override
+      redis:
+        condition: service_healthy

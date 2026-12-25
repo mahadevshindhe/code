@@ -1,13 +1,13 @@
 # Lab 02 – Keycloak and JWT Security
 
-> **Phase 1**: this document is the specification. Application code is not implemented yet.
+> **Implemented.** This document is the specification, and the code in this folder is one solution. To practise, try an exercise first and compare afterwards.
 
 ## Implementation status
 
 - [x] Structure created
 - [x] Architecture documented
-- [ ] Implementation pending
-- [ ] Testing pending
+- [x] Implementation: Java tests that need no Docker pass
+- [ ] Run against the Compose stack (`tests/`)
 - [ ] Completed
 
 ## 1. Lab overview
@@ -102,7 +102,7 @@ Authorization: Bearer <customer token>
 HTTP/1.1 403 Forbidden
 Content-Type: application/problem+json
 
-{"type":"about:blank","title":"Forbidden","status":403,"detail":"The admin role is required."}
+{"type":"about:blank","title":"Forbidden","status":403,"detail":"You do not have the required role."}
 ```
 
 ```http
@@ -145,7 +145,7 @@ Structure of each Java service:
 | `keycloak/gateway-lab-realm.json` | Realm import, containing no production secrets |
 | `gateway-service/.../application.yml` | `issuer-uri`, `jwk-set-uri`, `audiences` |
 | `customer-service/.../application.yml` | The same validation settings |
-| `.env` (not committed) | Admin and database passwords |
+| `.env` (optional, not committed) | `KEYCLOAK_ADMIN_PASSWORD`, `KEYCLOAK_DB_PASSWORD`, `MERIDIAN_BATCH_SECRET`; defaults: `lab-only` |
 
 Realm contents to create:
 
@@ -252,8 +252,6 @@ P = positive, N = negative, F = failure scenario.
 
 ## 6. Execution
 
-Until the Java services exist, only the infrastructure can start: `docker compose up -d`. The full command works after implementation.
-
 ### Start
 
 The commands are identical in PowerShell and Bash. Run them from the repository root:
@@ -296,7 +294,14 @@ PowerShell:
 .\mvnw.cmd verify
 ```
 
-Then run the commands from section 5 against the running stack.
+Tests against the running stack, in the lab folder. Scripts (`*.sh`) need Bash, on Windows Git Bash or WSL, and partly `jq`:
+
+```bash
+# all cases except failures
+./tests/smoke.sh
+# also stops Keycloak
+./tests/smoke.sh --with-failures
+```
 
 ### Stop and clean up
 

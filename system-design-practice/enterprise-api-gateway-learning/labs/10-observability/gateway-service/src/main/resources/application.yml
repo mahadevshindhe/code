@@ -1,0 +1,52 @@
+server:
+  port: 8080
+spring:
+  application:
+    name: gateway-service
+  reactor:
+    # Restores registered thread-locals such as the MDC on every thread that runs an operator.
+    context-propagation: auto
+  cloud:
+    gateway:
+      server:
+        webflux:
+          httpclient:
+            connect-timeout: 1000
+            response-timeout: 3s
+          metrics:
+            enabled: true # off by default
+          routes:
+            - id: orders
+              uri: ${ORDER_SERVICE_URL:http://localhost:8082}
+              predicates:
+                - Path=/api/v1/orders/**
+                - Method=GET
+              filters:
+                - StripPrefix=2
+            - id: payments
+              uri: ${PAYMENT_SERVICE_URL:http://localhost:8083}
+              predicates:
+                - Path=/api/v1/payments
+                - Method=POST
+              filters:
+                - StripPrefix=2
+logging:
+  structured:
+    format:
+      console: ecs # one JSON object per line
+    json:
+      customizer: com.example.gateway.gateway.SensitiveDataMasker
+management:
+  server:
+    port: 9000 # not published by Compose, so no route can expose actuator
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  metrics:
+    distribution:
+      percentiles-histogram:
+        spring.cloud.gateway.requests: true
+      slo:
+        # A bucket boundary exactly at the alert threshold makes the p95 there precise.
+        spring.cloud.gateway.requests: 100ms,300ms,1s

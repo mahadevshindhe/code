@@ -1,11 +1,17 @@
 # Lab 01 - lab use only. Default credentials must not be used elsewhere.
-# Infrastructure starts by default; services built in Phase 2 use the profile "app".
+# All services are built from source and use the profile "app".
 name: gateway-lab-01
 
 services:
   gateway-service:
     build: ./gateway-service
     profiles: ["app"]
+    environment:
+      CUSTOMER_SERVICE_URL: http://customer-service:8081
+      ORDER_SERVICE_URL: http://order-service:8082
+      PAYMENT_SERVICE_URL: http://payment-service:8083
+      # Exercise 6: SPRING_PROFILES_ACTIVE=blocking-experiment docker compose --profile app up -d
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-}
     ports:
       - "127.0.0.1:8080:8080"
     networks: [backend]

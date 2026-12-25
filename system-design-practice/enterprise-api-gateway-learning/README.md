@@ -1,8 +1,8 @@
 # Enterprise API Gateway Learning
 
-A practical learning repository for Java solution architects: API gateway architecture, security, resilience, traffic management and observability with open-source technologies. It contains concept documents, decision records and 13 specified labs.
+A practical learning repository for Java solution architects: API gateway architecture, security, resilience, traffic management and observability with open-source technologies. It contains concept documents, decision records and 13 implemented labs.
 
-> **Status: Phase 1 complete.** Structure, documentation, lab specifications and Docker baselines exist. The Java services are **not implemented yet**; they follow lab by lab.
+> **Status: all 13 labs are implemented.** The Java tests that need no Docker pass. The complete Compose stacks have **not been run yet**; each lab contains scripts in `tests/` for that.
 
 ## Where to start
 
@@ -28,21 +28,21 @@ flowchart LR
 
 | Lab | Topic | Main technology | Status |
 |---|---|---|---|
-| 01 | [Spring Cloud Gateway](labs/01-spring-cloud-gateway/README.md) | Spring Cloud Gateway | 📐 Specified |
-| 02 | [Keycloak and JWT Security](labs/02-keycloak-jwt-security/README.md) | Keycloak, Spring Security | 📐 Specified |
-| 03 | [Redis Rate Limiting](labs/03-redis-rate-limiting/README.md) | Redis | 📐 Specified |
-| 04 | [Resilience and Circuit Breaker](labs/04-resilience-and-circuit-breaker/README.md) | Resilience4j | 📐 Specified |
-| 05 | [Kong Gateway OSS](labs/05-kong-api-gateway/README.md) | Kong OSS | 📐 Specified |
-| 06 | [Apache APISIX](labs/06-apisix-api-gateway/README.md) | Apache APISIX, etcd | 📐 Specified |
-| 07 | [Traefik Proxy](labs/07-traefik-api-gateway/README.md) | Traefik Proxy | 📐 Specified |
-| 08 | [API Versioning](labs/08-api-versioning/README.md) | Spring Cloud Gateway | 📐 Specified |
-| 09 | [Canary and Blue-Green](labs/09-canary-and-blue-green/README.md) | Prometheus | 📐 Specified |
-| 10 | [Observability](labs/10-observability/README.md) | Prometheus, Grafana | 📐 Specified |
-| 11 | [Distributed Tracing](labs/11-distributed-tracing/README.md) | OpenTelemetry, Jaeger | 📐 Specified |
-| 12 | [Gateway High Availability](labs/12-gateway-high-availability/README.md) | Nginx, Redis | 📐 Specified |
-| 13 | [Enterprise API Platform](labs/13-enterprise-api-platform/README.md) | All of the main stack | 📐 Specified |
+| 01 | [Spring Cloud Gateway](labs/01-spring-cloud-gateway/README.md) | Spring Cloud Gateway | 🔨 Implemented |
+| 02 | [Keycloak and JWT Security](labs/02-keycloak-jwt-security/README.md) | Keycloak, Spring Security | 🔨 Implemented |
+| 03 | [Redis Rate Limiting](labs/03-redis-rate-limiting/README.md) | Redis | 🔨 Implemented |
+| 04 | [Resilience and Circuit Breaker](labs/04-resilience-and-circuit-breaker/README.md) | Resilience4j | 🔨 Implemented |
+| 05 | [Kong Gateway OSS](labs/05-kong-api-gateway/README.md) | Kong OSS | 🔨 Implemented |
+| 06 | [Apache APISIX](labs/06-apisix-api-gateway/README.md) | Apache APISIX, etcd | 🔨 Implemented |
+| 07 | [Traefik Proxy](labs/07-traefik-api-gateway/README.md) | Traefik Proxy | 🔨 Implemented |
+| 08 | [API Versioning](labs/08-api-versioning/README.md) | Spring Cloud Gateway | 🔨 Implemented |
+| 09 | [Canary and Blue-Green](labs/09-canary-and-blue-green/README.md) | Prometheus | 🔨 Implemented |
+| 10 | [Observability](labs/10-observability/README.md) | Prometheus, Grafana | 🔨 Implemented |
+| 11 | [Distributed Tracing](labs/11-distributed-tracing/README.md) | OpenTelemetry, Jaeger | 🔨 Implemented |
+| 12 | [Gateway High Availability](labs/12-gateway-high-availability/README.md) | Nginx, Redis | 🔨 Implemented |
+| 13 | [Enterprise API Platform](labs/13-enterprise-api-platform/README.md) | All of the main stack | 🔨 Implemented |
 
-Status: 📐 Specified → 🔨 In progress → ✅ Completed. Each lab README contains the detailed status and a completion checklist.
+Status: 🔨 Implemented → ✅ Completed, after a successful run against the Compose stack. Each lab README contains the detailed status and a completion checklist.
 
 ## Documentation
 
@@ -94,7 +94,7 @@ docker compose version
 | Folder | Content |
 |---|---|
 | `docs/` | Concept documents and decision records |
-| `labs/` | 13 lab specifications with placeholders |
+| `labs/` | 13 labs: specification, code, Compose file and tests |
 | `comparison/` | Gateway comparisons |
 | `reference-architectures/` | Example architectures and diagrams |
 | `docker/` | [Shared Docker configuration](docker/README.md) |

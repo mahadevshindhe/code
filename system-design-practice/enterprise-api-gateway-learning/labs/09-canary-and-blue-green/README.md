@@ -1,13 +1,13 @@
 # Lab 09 – Canary and Blue-Green
 
-> **Phase 1**: this document is the specification. Application code is not implemented yet.
+> **Implemented.** This document is the specification, and the code in this folder is one solution. To practise, try an exercise first and compare afterwards.
 
 ## Implementation status
 
 - [x] Structure created
 - [x] Architecture documented
-- [ ] Implementation pending
-- [ ] Testing pending
+- [x] Implementation: Java tests that need no Docker pass
+- [ ] Run against the Compose stack (`tests/`)
 - [ ] Completed
 
 ## 1. Lab overview
@@ -130,9 +130,9 @@ Structure of each Java service:
 
 | File | Purpose |
 |---|---|
-| `gateway-service/.../application.yml` | Weighted routes in one group |
-| `rollout/thresholds.yml` | Steps, observation time, limits |
-| `../../docker/monitoring/prometheus.yml` | Scraping |
+| `gateway-service/.../CanaryRoutes.java` | Weighted routes; built in code, because the weight changes at run time |
+| `rollout/thresholds.toml` | Steps, observation time, limits |
+| `rollout/prometheus.yml` | Scraping every 5 seconds, so that a rollback within a minute is possible |
 
 | Rule | Value |
 |---|---|
@@ -221,8 +221,6 @@ P = positive, N = negative, F = failure scenario.
 
 ## 6. Execution
 
-Until the Java services exist, only the infrastructure can start: `docker compose up -d`. The full command works after implementation.
-
 ### Start
 
 The commands are identical in PowerShell and Bash. Run them from the repository root:
@@ -262,7 +260,22 @@ PowerShell:
 .\mvnw.cmd verify
 ```
 
-Then run the commands from section 5 against the running stack.
+Tests against the running stack, in the lab folder. Scripts (`*.sh`) need Bash, on Windows Git Bash or WSL, and partly `jq`:
+
+```bash
+# routing, weights and access rules
+./tests/smoke.sh
+# decision rules of the rollout script
+(cd rollout && python -m unittest)
+# traffic; keep it running in a second terminal
+docker compose run --rm k6
+# automatic rollout through all steps
+docker compose run --rm rollout
+# one manual step or a blue-green switch
+docker compose run --rm rollout set 100
+# exercise 4; also: slow, none
+./tests/canary-fault.sh errors
+```
 
 ### Stop and clean up
 

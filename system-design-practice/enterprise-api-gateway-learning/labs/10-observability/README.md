@@ -1,13 +1,13 @@
 # Lab 10 – Observability
 
-> **Phase 1**: this document is the specification. Application code is not implemented yet.
+> **Implemented.** This document is the specification, and the code in this folder is one solution. To practise, try an exercise first and compare afterwards.
 
 ## Implementation status
 
 - [x] Structure created
 - [x] Architecture documented
-- [ ] Implementation pending
-- [ ] Testing pending
+- [x] Implementation: Java tests that need no Docker pass
+- [ ] Run against the Compose stack (`tests/`)
 - [ ] Completed
 
 ## 1. Lab overview
@@ -91,7 +91,7 @@ Decisions and failure behaviour: [architecture/architecture.md](architecture/arc
 ### API examples
 
 ```json
-{"@timestamp":"2026-12-24T10:42:07.120Z","log.level":"INFO","message":"request completed","route.id":"payments","http.request.method":"POST","http.response.status_code":503,"event.duration_ms":12,"correlation.id":"demo-12345678"}
+{"@timestamp":"2026-12-24T10:42:07.120Z","log":{"level":"INFO","logger":"access"},"message":"request completed","correlation":{"id":"demo-12345678"},"route":{"id":"payments"},"http":{"request":{"method":"POST"},"response":{"status_code":503}},"event":{"duration_ms":12}}
 ```
 
 ```text
@@ -128,7 +128,7 @@ Structure of each Java service:
 | File | Purpose |
 |---|---|
 | `gateway-service/.../application.yml` | Metrics, histogram buckets, log format, management port |
-| `../../docker/monitoring/prometheus.yml` | Scrape targets |
+| `prometheus.yml` | Scrape targets |
 | `../../docker/monitoring/alerts.yml` | Alert rules |
 | `../../docker/monitoring/grafana/` | Data-source provisioning |
 | `dashboards/*.json` | Dashboards |
@@ -183,14 +183,14 @@ Bash:
 curl -i http://localhost:8080/api/v1/orders/1001
 curl -sG http://localhost:9090/api/v1/query --data-urlencode 'query=sum(rate(spring_cloud_gateway_requests_seconds_count{outcome="SERVER_ERROR"}[5m])) / sum(rate(spring_cloud_gateway_requests_seconds_count[5m]))'
 curl -s http://localhost:9090/api/v1/targets
-docker compose logs gateway-service --no-log-prefix | jq 'select(."http.response.status_code" >= 500)'
+docker compose logs gateway-service --no-log-prefix | jq -R 'fromjson? | select(.http.response.status_code >= 500)'
 ```
 
 PowerShell:
 
 ```powershell
 (Invoke-RestMethod http://localhost:9090/api/v1/targets).data.activeTargets | Select-Object scrapeUrl, health
-docker compose logs gateway-service --no-log-prefix | ForEach-Object { $_ | ConvertFrom-Json } | Where-Object { $_.'http.response.status_code' -ge 500 }
+docker compose logs gateway-service --no-log-prefix | Where-Object { $_.StartsWith('{') } | ConvertFrom-Json | Where-Object { $_.http.response.status_code -ge 500 }
 ```
 
 ### Postman scenarios
@@ -215,8 +215,6 @@ P = positive, N = negative, F = failure scenario.
 | F3 | Failure | Service stopped | Target `down`, 503 visible per route |
 
 ## 6. Execution
-
-Until the Java services exist, only the infrastructure can start: `docker compose up -d`. The full command works after implementation.
 
 ### Start
 
@@ -258,7 +256,18 @@ PowerShell:
 .\mvnw.cmd verify
 ```
 
-Then run the commands from section 5 against the running stack.
+Tests against the running stack, in the lab folder. Scripts (`*.sh`) need Bash, on Windows Git Bash or WSL, and partly `jq`:
+
+```bash
+# targets, metrics and logs; takes about a minute
+./tests/smoke.sh
+# traffic for the dashboards
+docker compose run --rm k6
+# 20% errors; "0 0" switches back
+./tests/fault.sh payment-service 0.2 0
+# alert rules
+docker compose run --rm --no-deps --entrypoint promtool prometheus test rules ../tests/alerts.test.yml
+```
 
 ### Stop and clean up
 

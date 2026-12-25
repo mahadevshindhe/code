@@ -1,5 +1,5 @@
 # Lab 07 - lab use only. Default credentials must not be used elsewhere.
-# Infrastructure starts by default; services built in Phase 2 use the profile "app".
+# Run traefik/setup.sh once before the first start.
 name: gateway-lab-07
 
 services:
@@ -10,6 +10,7 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock:ro
       - ./traefik/traefik.yml:/etc/traefik/traefik.yml:ro
       - ./traefik/dynamic:/etc/traefik/dynamic:ro
+      - ./traefik/certs:/etc/traefik/certs:ro
     ports:
       - "127.0.0.1:8088:80"
       - "127.0.0.1:8443:443"
@@ -23,7 +24,58 @@ services:
       - traefik.http.routers.catalog.rule=Host(`catalog.localhost`) && PathPrefix(`/api`)
       - traefik.http.routers.catalog.entrypoints=websecure
       - traefik.http.routers.catalog.tls=true
+      - traefik.http.routers.catalog.service=catalog
+      # Order matters: the first middleware is the outermost one.
+      - traefik.http.routers.catalog.middlewares=problem-body@file,catalog-limit,catalog-strip,catalog-headers
+      - traefik.http.middlewares.catalog-limit.ratelimit.average=5
+      - traefik.http.middlewares.catalog-limit.ratelimit.burst=20
+      - traefik.http.middlewares.catalog-strip.stripprefix.prefixes=/api
+      - traefik.http.middlewares.catalog-headers.headers.contenttypenosniff=true
+      - traefik.http.middlewares.catalog-headers.headers.customrequestheaders.X-Internal-Debug= # empty: removed
       - traefik.http.services.catalog.loadbalancer.server.port=80
+      - traefik.http.services.catalog.loadbalancer.healthcheck.path=/health
+      - traefik.http.services.catalog.loadbalancer.healthcheck.interval=3s
+      - traefik.http.services.catalog.loadbalancer.healthcheck.timeout=1s
+      # Exercise 6: the longer rule has the higher priority.
+      - traefik.http.routers.catalog-private.rule=Host(`catalog.localhost`) && PathPrefix(`/api/private`)
+      - traefik.http.routers.catalog-private.entrypoints=websecure
+      - traefik.http.routers.catalog-private.tls=true
+      - traefik.http.routers.catalog-private.service=catalog
+      - traefik.http.routers.catalog-private.middlewares=lab-auth@file,catalog-strip
+    networks: [backend]
+
+  catalog-v2:
+    image: traefik/whoami:v1.11.0
+    environment:
+      WHOAMI_NAME: catalog-v2
+    labels:
+      - traefik.enable=true
+      # Exercise 2: overlaps with the catalog router, so the priority decides.
+      - traefik.http.routers.catalog-v2.rule=Host(`catalog.localhost`) && PathPrefix(`/api`) && Header(`X-Version`, `2`)
+      - traefik.http.routers.catalog-v2.priority=100
+      - traefik.http.routers.catalog-v2.entrypoints=websecure
+      - traefik.http.routers.catalog-v2.tls=true
+      - traefik.http.routers.catalog-v2.middlewares=catalog-v2-strip
+      - traefik.http.middlewares.catalog-v2-strip.stripprefix.prefixes=/api
+      - traefik.http.services.catalog-v2.loadbalancer.server.port=80
+    networks: [backend]
+
+  admin:
+    image: traefik/whoami:v1.11.0
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.admin.rule=Host(`admin.localhost`)
+      - traefik.http.routers.admin.entrypoints=websecure
+      - traefik.http.routers.admin.tls=true
+      - traefik.http.routers.admin.middlewares=local-only@file,admin-auth@file
+      - traefik.http.services.admin.loadbalancer.server.port=80
+    networks: [backend]
+
+  # Authentication service for forwardAuth and bodies for the errors middleware.
+  stub:
+    image: wiremock/wiremock:3.13.3
+    volumes:
+      - ./services/stub:/home/wiremock
     networks: [backend]
 
   # Deliberately unlabelled: must stay unreachable (test N1).

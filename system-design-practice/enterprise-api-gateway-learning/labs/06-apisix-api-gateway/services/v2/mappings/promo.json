@@ -1,0 +1,8 @@
+{
+  "mappings": [
+    {
+      "request": { "method": "GET", "urlPath": "/offers" },
+      "response": { "jsonBody": { "version": "v2", "offers": ["10% off transfers", "Free card"] }, "headers": { "Content-Type": "application/json" } }
+    }
+  ]
+}

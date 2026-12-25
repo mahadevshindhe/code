@@ -1,0 +1,12 @@
+{
+  "mappings": [
+    {
+      "request": { "method": "GET", "urlPath": "/quotes" },
+      "response": { "fixedDelayMilliseconds": 20, "jsonBody": { "pair": "GBP/EUR", "rate": "1.17" }, "headers": { "Content-Type": "application/json" } }
+    },
+    {
+      "request": { "method": "POST", "urlPath": "/exports" },
+      "response": { "status": 202, "fixedDelayMilliseconds": 500, "jsonBody": { "status": "ACCEPTED" }, "headers": { "Content-Type": "application/json" } }
+    }
+  ]
+}

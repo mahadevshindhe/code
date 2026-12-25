@@ -1,0 +1,14 @@
+server:
+  port: 8082
+spring:
+  application:
+    name: order-service-v2
+  mvc:
+    problemdetails:
+      enabled: true
+  threads:
+    virtual:
+      enabled: true
+logging:
+  pattern:
+    correlation: "[%X{correlationId:-}] "

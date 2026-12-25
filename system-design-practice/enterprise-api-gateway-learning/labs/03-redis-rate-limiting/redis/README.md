@@ -2,6 +2,6 @@
 
 Redis configuration notes: memory limit and eviction policy.
 
-**Status**: placeholder; implementation follows in Phase 2.
+`redis.conf` is mounted by `docker-compose.yml`.
 
-Endpoints, configuration and acceptance criteria: [lab specification](../README.md#3-implementation-plan).
+Endpoints, configuration and acceptance criteria: [lab README](../README.md#3-implementation-plan).

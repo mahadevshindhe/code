@@ -1,0 +1,6 @@
+{
+  "type": "roundrobin",
+  "nodes": { "promo-v2:8080": 1 },
+  "retries": 0,
+  "timeout": { "connect": 1, "send": 3, "read": 3 }
+}

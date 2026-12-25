@@ -1,0 +1,21 @@
+# Exercise 6, merged with docker/monitoring/otel-collector.yaml by compose.tail-sampling.yml.
+# The collector decides after the trace is complete: keep all errors, all slow traces and 10% of the rest.
+# With several collectors, all spans of a trace must reach the same one.
+processors:
+  tail_sampling:
+    decision_wait: 5s
+    num_traces: 10000
+    policies:
+      - name: errors
+        type: status_code
+        status_code: { status_codes: [ERROR] }
+      - name: slow
+        type: latency
+        latency: { threshold_ms: 1000 }
+      - name: baseline
+        type: probabilistic
+        probabilistic: { sampling_percentage: 10 }
+service:
+  pipelines:
+    traces:
+      processors: [attributes/redact, tail_sampling, batch]

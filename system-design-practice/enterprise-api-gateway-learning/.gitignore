@@ -27,3 +27,7 @@ Thumbs.db
 *.log
 logs/
 k6-results/
+
+# Lab 07: created by traefik/setup.sh
+*.htpasswd
+*.srl

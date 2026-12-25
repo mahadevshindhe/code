@@ -1,13 +1,13 @@
 # Lab 07 – Traefik Proxy
 
-> **Phase 1**: this document is the specification. Application code is not implemented yet.
+> **Implemented.** This document is the specification, and the code in this folder is one solution. To practise, try an exercise first and compare afterwards.
 
 ## Implementation status
 
 - [x] Structure created
 - [x] Architecture documented
-- [ ] Implementation pending
-- [ ] Testing pending
+- [x] Implementation: configuration parses; Compose file is valid
+- [ ] Run against the Compose stack (`tests/`)
 - [ ] Completed
 
 ## 1. Lab overview
@@ -129,7 +129,9 @@ labels:
 |---|---|
 | `traefik/traefik.yml` | Entry points, providers, access log |
 | `traefik/dynamic/tls.yml` | Certificates and TLS options |
-| `traefik/dynamic/weighted.yml` | Weighted services for exercise 7 |
+| `traefik/dynamic/weighted.yml` | Weighted services for exercise 7, `https://weighted.localhost:8443` |
+| `traefik/dynamic/middlewares.yml` | Shared middlewares: error body, basic authentication, IP list, `forwardAuth` |
+| `traefik/setup.sh` | Creates certificates and the admin password in `traefik/certs/`, ignored by Git |
 | `docker-compose.yml` | Labels per service |
 
 ### Docker services
@@ -138,6 +140,9 @@ labels:
 |---|---|---|---|
 | `traefik` | `traefik:v3.8.3` | default | 8088, 8443, 8089 |
 | `catalog` | `traefik/whoami:v1.11.0` | default | none |
+| `catalog-v2` | `traefik/whoami:v1.11.0` | default | none |
+| `admin` | `traefik/whoami:v1.11.0` | default | none |
+| `stub` | `wiremock/wiremock:3.13.3` | default | none |
 | `hidden` | `traefik/whoami:v1.11.0` | default | none |
 
 ### REST endpoints
@@ -213,8 +218,6 @@ P = positive, N = negative, F = failure scenario.
 
 ## 6. Execution
 
-All containers use ready-made images, so the stack can start now. Until the lab is implemented, only the baseline configuration is active and the API calls below do not succeed yet.
-
 ### Start
 
 The commands are identical in PowerShell and Bash. Run them from the repository root:
@@ -222,6 +225,12 @@ The commands are identical in PowerShell and Bash. Run them from the repository 
 ```bash
 cd labs/07-traefik-api-gateway
 docker compose up -d
+```
+
+Before the first start, create the local certificates and the admin password. The script prints the password. On Windows run it in Git Bash or WSL:
+
+```bash
+./traefik/setup.sh
 ```
 
 ### Health checks
@@ -241,7 +250,12 @@ docker compose logs traefik
 
 ### Run the tests
 
-Run the commands from section 5 against the running stack. Automated tests are added to `tests/` during implementation.
+Tests against the running stack, in the lab folder. Scripts (`*.sh`) need Bash, on Windows Git Bash or WSL, and partly `jq`:
+
+```bash
+# all test cases; also scales the catalog to three
+ADMIN_PASSWORD=<password> ./tests/smoke.sh --with-failures
+```
 
 ### Stop and clean up
 

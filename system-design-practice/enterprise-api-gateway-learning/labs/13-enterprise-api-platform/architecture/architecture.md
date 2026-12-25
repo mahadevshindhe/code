@@ -31,16 +31,15 @@ Everything outside the entry points is unreachable from the host. This is a netw
 
 | Failure | Expected behaviour |
 |---|---|
-| Provider | Breaker opens; payments pending or 503 |
+| Provider | 202 with status PENDING after the 2 s timeout; reconciled later. A breaker around the provider is a useful extension |
 | Redis | Fail open with alert |
 | Keycloak | Existing tokens valid until expiry |
 | PostgreSQL | Affected services 503; gateway remains available |
 | Telemetry | No effect on requests |
 
-Verify each row by the failure scenarios in the [test cases](../README.md#5-testing), and record deviations here during implementation.
+Verify each row by the failure scenarios in the [test cases](../README.md#5-testing), and record deviations here.
 
-## Open points for implementation
+## Open points
 
-- Confirm property names and image behaviour against the pinned versions.
+- Run the stack and the scripts in `tests/`; the behaviour of the container images has not been verified yet.
 - Replace assumed limits and timeouts by measured values.
-- Record deviations from this specification with a reason.

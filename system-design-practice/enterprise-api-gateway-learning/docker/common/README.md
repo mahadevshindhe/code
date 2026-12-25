@@ -7,7 +7,7 @@
 - Use health checks and `depends_on` with `condition: service_healthy` where an image offers a check.
 - Override values in a local `.env` file, which Git ignores.
 
-## Java images (for later implementation)
+## Java images
 
 | Rule | Reason |
 |---|---|

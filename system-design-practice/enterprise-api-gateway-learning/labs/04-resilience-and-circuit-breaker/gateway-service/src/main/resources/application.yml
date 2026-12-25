@@ -1,0 +1,127 @@
+server:
+  port: 8080
+spring:
+  application:
+    name: gateway-service
+  cloud:
+    gateway:
+      server:
+        webflux:
+          httpclient:
+            connect-timeout: 500
+            response-timeout: 3s
+          default-filters:
+            - StripPrefix=2
+          # Filters run in the listed order: the breaker surrounds the retries, so it records
+          # one final result per request, and an open breaker prevents retries.
+          # Exercise 4: swap CircuitBreaker and Retry and count the recorded calls.
+          routes:
+            - id: payments
+              uri: ${DOWNSTREAM_URL:http://localhost:8090}
+              predicates:
+                - Path=/api/v1/payments
+                - Method=POST
+              filters:
+                # No Retry: repeating a POST could charge twice.
+                - name: CircuitBreaker
+                  args:
+                    name: payments
+                    fallbackUri: forward:/fallback/payments
+                    statusCodes: [500, 502, 503, 504]
+              metadata:
+                response-timeout: 3000
+            - id: orders
+              uri: ${DOWNSTREAM_URL:http://localhost:8090}
+              predicates:
+                - Path=/api/v1/orders/**
+                - Method=GET
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: orders
+                    fallbackUri: forward:/fallback/orders
+                    statusCodes: [500, 502, 503, 504]
+                - &retry-once
+                  name: Retry
+                  args:
+                    retries: 1 # two attempts in total
+                    methods: GET
+                    series: # empty: only the statuses below
+                    statuses: BAD_GATEWAY, SERVICE_UNAVAILABLE, GATEWAY_TIMEOUT
+                    backoff:
+                      firstBackoff: 50ms
+                      maxBackoff: 200ms
+                      factor: 2
+                    jitter:
+                      randomFactor: 0.5
+              metadata:
+                response-timeout: 1000
+            - id: recommendations
+              uri: ${DOWNSTREAM_URL:http://localhost:8090}
+              predicates:
+                - Path=/api/v1/recommendations
+                - Method=GET
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: recommendations
+                    fallbackUri: forward:/fallback/recommendations
+                    statusCodes: [500, 502, 503, 504]
+                - *retry-once
+              metadata:
+                response-timeout: 300
+
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: 20
+        minimum-number-of-calls: 20
+        failure-rate-threshold: 50
+        slow-call-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 3
+        automatic-transition-from-open-to-half-open-enabled: true
+        # The bulkhead runs inside the breaker. A full bulkhead says nothing about the
+        # health of the downstream service, so it must not open the breaker.
+        ignore-exceptions:
+          - io.github.resilience4j.bulkhead.BulkheadFullException
+    instances:
+      payments:
+        base-config: default
+        slow-call-duration-threshold: 2s
+      orders:
+        base-config: default
+        slow-call-duration-threshold: 800ms
+      recommendations:
+        base-config: default
+        sliding-window-size: 10
+        minimum-number-of-calls: 10
+        slow-call-duration-threshold: 250ms
+        wait-duration-in-open-state: 5s
+  # Total budget per request. It must exceed attempts x timeout + backoff;
+  # the default of 1 second would cut off the retries.
+  timelimiter:
+    instances:
+      payments: { timeout-duration: 4s } # 1 x 3 s
+      orders: { timeout-duration: 3s } # 2 x 1 s + 75 ms
+      recommendations: { timeout-duration: 1s } # 2 x 300 ms + 75 ms
+  # Little's Law: concurrency = rate x latency. 50 orders/s x 0.2 s = 10, times 4 for peaks = 40.
+  bulkhead:
+    instances:
+      payments: { max-concurrent-calls: 60, max-wait-duration: 0 }
+      orders: { max-concurrent-calls: 40, max-wait-duration: 0 }
+      recommendations: { max-concurrent-calls: 10, max-wait-duration: 0 }
+
+management:
+  server:
+    port: 9000 # not published by Compose
+  endpoint:
+    health:
+      probes:
+        add-additional-paths: true # /livez and /readyz on port 8080
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus,circuitbreakers

@@ -1,0 +1,9 @@
+# Exercise 5: v1 is served by the adapter in order-service-v2; order-service-v1 is not started.
+# docker compose -f docker-compose.yml -f compose.adapter.yml --profile app up -d --build --remove-orphans
+services:
+  gateway-service:
+    environment:
+      ORDER_V1_URL: http://order-service-v2:8082
+      ORDER_V1_PATH: /v1/orders
+  order-service-v1:
+    profiles: !override ["replaced-by-adapter"]

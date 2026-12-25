@@ -1,0 +1,5 @@
+{
+  "username": "partner",
+  "desc": "The key is inserted by provision.sh",
+  "plugins": { "key-auth": { "key": "@PARTNER_KEY@" } }
+}

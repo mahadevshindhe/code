@@ -1,13 +1,13 @@
 # Lab 06 – Apache APISIX
 
-> **Phase 1**: this document is the specification. Application code is not implemented yet.
+> **Implemented.** This document is the specification, and the code in this folder is one solution. To practise, try an exercise first and compare afterwards.
 
 ## Implementation status
 
 - [x] Structure created
 - [x] Architecture documented
-- [ ] Implementation pending
-- [ ] Testing pending
+- [x] Implementation: configuration parses; Compose file is valid
+- [ ] Run against the Compose stack (`tests/`)
 - [ ] Completed
 
 ## 1. Lab overview
@@ -130,6 +130,7 @@ The Admin API answers `201` on creation and `200` on update. A client call with 
 | `etcd` | `quay.io/coreos/etcd:v3.6.18` | default | none |
 | `redis` | `redis:8.12.2-alpine` | default | none |
 | `promo-v1` | `wiremock/wiremock:3.13.3` | default | none |
+| `promo-v1b` | `wiremock/wiremock:3.13.3` | default | none |
 | `promo-v2` | `wiremock/wiremock:3.13.3` | default | none |
 | `apisix` | `apache/apisix:3.21.0-debian` | default | 9080, 9180 |
 
@@ -207,8 +208,6 @@ P = positive, N = negative, F = failure scenario.
 
 ## 6. Execution
 
-All containers use ready-made images, so the stack can start now. Until the lab is implemented, only the baseline configuration is active and the API calls below do not succeed yet.
-
 Create a `.env` file in the lab folder first (it is ignored by Git):
 
 ```dotenv
@@ -227,6 +226,12 @@ cd labs/06-apisix-api-gateway
 docker compose up -d
 ```
 
+Then create the routes. Without this step every call returns 404:
+
+```bash
+./apisix/provision.sh
+```
+
 ### Health checks
 
 ```bash
@@ -243,7 +248,18 @@ docker compose exec etcd etcdctl endpoint health
 
 ### Run the tests
 
-Run the commands from section 5 against the running stack. Automated tests are added to `tests/` during implementation.
+Tests against the running stack, in the lab folder. Scripts (`*.sh`) need Bash, on Windows Git Bash or WSL, and partly `jq`:
+
+```bash
+# creates upstreams, consumer and routes; required once
+./apisix/provision.sh
+# all test cases
+./tests/smoke.sh --with-failures
+# exercise 5: 50% to v2
+./apisix/split.sh 50
+# exercise 7: standalone mode
+docker compose -f docker-compose.yml -f compose.standalone.yml up -d
+```
 
 ### Stop and clean up
 

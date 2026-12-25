@@ -1,0 +1,8 @@
+# Scrapes more often than the shared configuration, so that a rollback is possible within a minute.
+global:
+  scrape_interval: 5s
+scrape_configs:
+  - job_name: gateway
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["gateway-service:9000"]

@@ -2,13 +2,11 @@
 
 Idempotent payments, provider integration, reconciliation.
 
-**Status**: placeholder; implementation follows in Phase 2.
-
-## Planned content
+## Content
 
 - Maven project with wrapper, Java 21, package `com.example.gateway.payment`
 - `Dockerfile` with multi-stage build and non-root user
 - `application.yml`, internal port 8083
 - Unit and integration tests
 
-Endpoints, configuration and acceptance criteria: [lab specification](../README.md#3-implementation-plan).
+Endpoints, configuration and acceptance criteria: [lab README](../README.md#3-implementation-plan).

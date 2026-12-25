@@ -1,0 +1,65 @@
+server:
+  port: 8080
+  # Graceful shutdown is the default: no new connections, running requests finish.
+spring:
+  application:
+    name: gateway-service
+  config:
+    # A deployed routes file replaces the routes below. A faulty file prevents the start,
+    # which tests/rolling-update.sh detects before the next instance is replaced.
+    import: "optional:file:${GATEWAY_CONFIG_DIR:/config}/routes.yml"
+  lifecycle:
+    timeout-per-shutdown-phase: 20s # below stop_grace_period in docker-compose.yml
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      connect-timeout: 100ms
+      timeout: 100ms
+  cloud:
+    gateway:
+      server:
+        webflux:
+          httpclient:
+            connect-timeout: 500
+            response-timeout: 3s
+          default-filters:
+            # Lab only: shows which instance answered.
+            - SetResponseHeader=X-Gateway-Instance, ${HOSTNAME:local}
+          routes:
+            - id: quotes
+              uri: ${BACKEND_URL:http://localhost:8090}
+              predicates:
+                - Path=/api/v1/quotes
+                - Method=GET
+              filters:
+                - StripPrefix=2
+                # Shared by all instances through Redis. Fails open if Redis is down.
+                - name: RequestRateLimiter
+                  args:
+                    key-resolver: "#{@clientKeyResolver}"
+                    redis-rate-limiter.replenishRate: 50
+                    redis-rate-limiter.burstCapacity: 100
+            - id: exports
+              uri: ${BACKEND_URL:http://localhost:8090}
+              predicates:
+                - Path=/api/v1/exports
+                - Method=POST
+              filters:
+                - StripPrefix=2
+management:
+  server:
+    port: 9000 # not published, and unreachable through the load balancer
+  endpoint:
+    health:
+      group:
+        # Neither probe checks Redis. Restarting every gateway would not repair Redis
+        # and would turn a partial failure into a complete outage (exercise 3).
+        liveness:
+          include: livenessState
+        readiness:
+          include: readinessState
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus

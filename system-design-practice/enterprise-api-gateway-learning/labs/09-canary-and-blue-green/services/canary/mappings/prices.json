@@ -1,0 +1,238 @@
+{
+  "mappings": [
+    {
+      "scenarioName": "canary",
+      "requiredScenarioState": "Started",
+      "request": {
+        "method": "GET",
+        "urlPathPattern": "/prices/[^/]+"
+      },
+      "response": {
+        "jsonBody": {
+          "sku": "sku-1",
+          "amount": "9.99",
+          "currency": "GBP"
+        },
+        "headers": {
+          "Content-Type": "application/json",
+          "X-Served-By": "pricing-canary"
+        }
+      }
+    },
+    {
+      "scenarioName": "canary",
+      "requiredScenarioState": "slow",
+      "request": {
+        "method": "GET",
+        "urlPathPattern": "/prices/[^/]+"
+      },
+      "response": {
+        "jsonBody": {
+          "sku": "sku-1",
+          "amount": "9.99",
+          "currency": "GBP"
+        },
+        "headers": {
+          "Content-Type": "application/json",
+          "X-Served-By": "pricing-canary"
+        },
+        "fixedDelayMilliseconds": 300
+      }
+    },
+    {
+      "scenarioName": "canary",
+      "requiredScenarioState": "errors-1",
+      "newScenarioState": "errors-2",
+      "request": {
+        "method": "GET",
+        "urlPathPattern": "/prices/[^/]+"
+      },
+      "response": {
+        "jsonBody": {
+          "sku": "sku-1",
+          "amount": "9.99",
+          "currency": "GBP"
+        },
+        "headers": {
+          "Content-Type": "application/json",
+          "X-Served-By": "pricing-canary"
+        }
+      }
+    },
+    {
+      "scenarioName": "canary",
+      "requiredScenarioState": "errors-2",
+      "newScenarioState": "errors-3",
+      "request": {
+        "method": "GET",
+        "urlPathPattern": "/prices/[^/]+"
+      },
+      "response": {
+        "jsonBody": {
+          "sku": "sku-1",
+          "amount": "9.99",
+          "currency": "GBP"
+        },
+        "headers": {
+          "Content-Type": "application/json",
+          "X-Served-By": "pricing-canary"
+        }
+      }
+    },
+    {
+      "scenarioName": "canary",
+      "requiredScenarioState": "errors-3",
+      "newScenarioState": "errors-4",
+      "request": {
+        "method": "GET",
+        "urlPathPattern": "/prices/[^/]+"
+      },
+      "response": {
+        "jsonBody": {
+          "sku": "sku-1",
+          "amount": "9.99",
+          "currency": "GBP"
+        },
+        "headers": {
+          "Content-Type": "application/json",
+          "X-Served-By": "pricing-canary"
+        }
+      }
+    },
+    {
+      "scenarioName": "canary",
+      "requiredScenarioState": "errors-4",
+      "newScenarioState": "errors-5",
+      "request": {
+        "method": "GET",
+        "urlPathPattern": "/prices/[^/]+"
+      },
+      "response": {
+        "jsonBody": {
+          "sku": "sku-1",
+          "amount": "9.99",
+          "currency": "GBP"
+        },
+        "headers": {
+          "Content-Type": "application/json",
+          "X-Served-By": "pricing-canary"
+        }
+      }
+    },
+    {
+      "scenarioName": "canary",
+      "requiredScenarioState": "errors-5",
+      "newScenarioState": "errors-6",
+      "request": {
+        "method": "GET",
+        "urlPathPattern": "/prices/[^/]+"
+      },
+      "response": {
+        "jsonBody": {
+          "sku": "sku-1",
+          "amount": "9.99",
+          "currency": "GBP"
+        },
+        "headers": {
+          "Content-Type": "application/json",
+          "X-Served-By": "pricing-canary"
+        }
+      }
+    },
+    {
+      "scenarioName": "canary",
+      "requiredScenarioState": "errors-6",
+      "newScenarioState": "errors-7",
+      "request": {
+        "method": "GET",
+        "urlPathPattern": "/prices/[^/]+"
+      },
+      "response": {
+        "jsonBody": {
+          "sku": "sku-1",
+          "amount": "9.99",
+          "currency": "GBP"
+        },
+        "headers": {
+          "Content-Type": "application/json",
+          "X-Served-By": "pricing-canary"
+        }
+      }
+    },
+    {
+      "scenarioName": "canary",
+      "requiredScenarioState": "errors-7",
+      "newScenarioState": "errors-8",
+      "request": {
+        "method": "GET",
+        "urlPathPattern": "/prices/[^/]+"
+      },
+      "response": {
+        "jsonBody": {
+          "sku": "sku-1",
+          "amount": "9.99",
+          "currency": "GBP"
+        },
+        "headers": {
+          "Content-Type": "application/json",
+          "X-Served-By": "pricing-canary"
+        }
+      }
+    },
+    {
+      "scenarioName": "canary",
+      "requiredScenarioState": "errors-8",
+      "newScenarioState": "errors-9",
+      "request": {
+        "method": "GET",
+        "urlPathPattern": "/prices/[^/]+"
+      },
+      "response": {
+        "jsonBody": {
+          "sku": "sku-1",
+          "amount": "9.99",
+          "currency": "GBP"
+        },
+        "headers": {
+          "Content-Type": "application/json",
+          "X-Served-By": "pricing-canary"
+        }
+      }
+    },
+    {
+      "scenarioName": "canary",
+      "requiredScenarioState": "errors-9",
+      "newScenarioState": "errors-10",
+      "request": {
+        "method": "GET",
+        "urlPathPattern": "/prices/[^/]+"
+      },
+      "response": {
+        "jsonBody": {
+          "sku": "sku-1",
+          "amount": "9.99",
+          "currency": "GBP"
+        },
+        "headers": {
+          "Content-Type": "application/json",
+          "X-Served-By": "pricing-canary"
+        }
+      }
+    },
+    {
+      "scenarioName": "canary",
+      "requiredScenarioState": "errors-10",
+      "newScenarioState": "errors-1",
+      "request": {
+        "method": "GET",
+        "urlPathPattern": "/prices/[^/]+"
+      },
+      "response": {
+        "status": 500,
+        "headers": {
+          "X-Served-By": "pricing-canary"
+        }
+      }
+    }
+  ]
+}

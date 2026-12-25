@@ -1,0 +1,14 @@
+# Exercise 7: 80/20 between two services that are discovered through Docker labels.
+http:
+  routers:
+    weighted:
+      rule: Host(`weighted.localhost`)
+      entryPoints: [websecure]
+      service: catalog-weighted
+      tls: {}
+  services:
+    catalog-weighted:
+      weighted:
+        services:
+          - { name: catalog@docker, weight: 80 }
+          - { name: catalog-v2@docker, weight: 20 }

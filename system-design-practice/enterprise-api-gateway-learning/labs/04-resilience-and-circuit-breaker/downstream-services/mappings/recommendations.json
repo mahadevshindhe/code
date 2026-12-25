@@ -1,0 +1,22 @@
+{
+  "mappings": [
+    {
+      "scenarioName": "recommendations",
+      "requiredScenarioState": "Started",
+      "request": { "method": "GET", "urlPath": "/recommendations" },
+      "response": { "jsonBody": { "items": ["sku-1", "sku-2"], "degraded": false }, "headers": { "Content-Type": "application/json" } }
+    },
+    {
+      "scenarioName": "recommendations",
+      "requiredScenarioState": "slow",
+      "request": { "method": "GET", "urlPath": "/recommendations" },
+      "response": { "status": 200, "fixedDelayMilliseconds": 5000 }
+    },
+    {
+      "scenarioName": "recommendations",
+      "requiredScenarioState": "error",
+      "request": { "method": "GET", "urlPath": "/recommendations" },
+      "response": { "status": 500 }
+    }
+  ]
+}

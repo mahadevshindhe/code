@@ -1,7 +1,12 @@
-# Static configuration for Lab 07.
+# Static configuration for Lab 07. Changes need a restart.
 entryPoints:
   web:
     address: ":80"
+    http:
+      redirections:
+        entryPoint:
+          to: ":8443" # the published port, not the port inside the container
+          scheme: https
   websecure:
     address: ":443"
 providers:
@@ -9,7 +14,12 @@ providers:
     exposedByDefault: false
   file:
     directory: /etc/traefik/dynamic
+    watch: true
 api:
   # Lab only: dashboard without authentication, published on 127.0.0.1.
   insecure: true
-accessLog: {}
+accessLog:
+  format: json
+  fields:
+    headers:
+      defaultMode: drop # never log Authorization

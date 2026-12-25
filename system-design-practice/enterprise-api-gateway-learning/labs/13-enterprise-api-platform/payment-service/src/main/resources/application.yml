@@ -1,0 +1,45 @@
+server:
+  port: 8083
+spring:
+  application:
+    name: payment-service
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/payment}
+    username: ${DB_USER:payment}
+    password: ${DB_PASSWORD:lab-only}
+    hikari:
+      connection-timeout: 1000 # fail fast instead of queueing when the database is down
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${JWT_ISSUER:http://localhost:8180/realms/gateway-lab}
+          jwk-set-uri: ${JWKS_URI:http://localhost:8180/realms/gateway-lab/protocol/openid-connect/certs}
+          audiences: meridian-api
+lab:
+  order-url: ${ORDER_SERVICE_URL:http://localhost:8082}
+  provider-url: ${PROVIDER_URL:http://localhost:8091}
+  reconciliation:
+    interval: 10s
+    minimum-age: 30s
+management:
+  server:
+    port: 9000 # not published by Compose
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  tracing:
+    sampling:
+      probability: ${TRACE_SAMPLING:1.0} # lab value
+  opentelemetry:
+    tracing:
+      export:
+        otlp:
+          endpoint: ${OTLP_ENDPOINT:http://localhost:4318/v1/traces}
+logging:
+  pattern:
+    correlation: "[%X{traceId:-}-%X{spanId:-}] [%X{correlationId:-}] "
