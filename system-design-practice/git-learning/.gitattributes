@@ -1,0 +1,2 @@
+# Shell scripts must keep LF, also when core.autocrlf=true on Windows
+*.sh text eol=lf
