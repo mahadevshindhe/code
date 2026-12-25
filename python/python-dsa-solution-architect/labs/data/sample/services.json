@@ -1,0 +1,11 @@
+{
+  "web": ["gateway"],
+  "mobile": ["gateway"],
+  "gateway": ["auth", "orders", "catalog"],
+  "orders": ["payments", "inventory", "orders-db", "events"],
+  "catalog": ["search", "catalog-db"],
+  "payments": ["auth", "payments-db", "events"],
+  "inventory": ["catalog-db", "events"],
+  "auth": ["users-db"],
+  "search": ["events"]
+}
