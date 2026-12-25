@@ -1,0 +1,5 @@
+# Until a local certificate is created in exercise 4, Traefik uses its self-signed default.
+tls:
+  options:
+    default:
+      minVersion: VersionTLS12

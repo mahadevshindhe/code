@@ -1,0 +1,65 @@
+# Lab 06 - lab use only. Default credentials must not be used elsewhere.
+# Infrastructure starts by default; services built in Phase 2 use the profile "app".
+name: gateway-lab-06
+
+services:
+  etcd:
+    image: quay.io/coreos/etcd:v3.6.18
+    command:
+      - etcd
+      - --name=etcd
+      - --data-dir=/etcd-data
+      - --listen-client-urls=http://0.0.0.0:2379
+      - --advertise-client-urls=http://etcd:2379
+    volumes:
+      - etcd-data:/etcd-data
+    healthcheck:
+      test: ["CMD", "etcdctl", "endpoint", "health"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks: [backend]
+
+  redis:
+    image: redis:8.12.2-alpine
+    command: ["redis-server", "--save", "", "--maxmemory", "128mb", "--maxmemory-policy", "volatile-ttl"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks: [backend]
+
+  promo-v1:
+    image: wiremock/wiremock:3.13.3
+    volumes:
+      - ./services/v1:/home/wiremock
+    networks: [backend]
+
+  promo-v2:
+    image: wiremock/wiremock:3.13.3
+    volumes:
+      - ./services/v2:/home/wiremock
+    networks: [backend]
+
+  apisix:
+    image: apache/apisix:3.21.0-debian
+    environment:
+      APISIX_ADMIN_KEY: ${APISIX_ADMIN_KEY:?set APISIX_ADMIN_KEY in .env}
+    volumes:
+      - ./apisix/config.yaml:/usr/local/apisix/conf/config.yaml:ro
+    ports:
+      - "127.0.0.1:9080:9080"
+      - "127.0.0.1:9180:9180"
+    depends_on:
+      etcd:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks: [backend]
+
+networks:
+  backend:
+
+volumes:
+  etcd-data:

@@ -1,0 +1,45 @@
+# Lab 10 - lab use only. Default credentials must not be used elsewhere.
+# Infrastructure starts by default; services built in Phase 2 use the profile "app".
+name: gateway-lab-10
+
+services:
+  prometheus:
+    image: prom/prometheus:v3.17.0
+    volumes:
+      - ../../docker/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ../../docker/monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro
+    ports:
+      - "127.0.0.1:9090:9090"
+    networks: [backend]
+
+  grafana:
+    image: grafana/grafana:13.4.1
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-lab-only}
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+    volumes:
+      - ../../docker/monitoring/grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on: [prometheus]
+    networks: [backend]
+
+  gateway-service:
+    build: ./gateway-service
+    profiles: ["app"]
+    ports:
+      - "127.0.0.1:8080:8080"
+    networks: [backend]
+
+  order-service:
+    build: ./services/order-service
+    profiles: ["app"]
+    networks: [backend]
+
+  payment-service:
+    build: ./services/payment-service
+    profiles: ["app"]
+    networks: [backend]
+
+networks:
+  backend:

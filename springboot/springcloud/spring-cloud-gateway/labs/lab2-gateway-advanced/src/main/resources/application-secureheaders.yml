@@ -1,0 +1,18 @@
+# Run with --spring.profiles.active=secureheaders. This list replaces the routes in application.yml.
+spring:
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: default_path_to_httpbin_secureheaders
+              uri: ${httpbin.uri}
+              order: 10000
+              predicates:
+                - Path=/**
+              filters:
+                - name: SecureHeaders
+                  args:
+                    disable: x-frame-options
+                    enable: permissions-policy
+                    permissions-policy: geolocation=("https://example.net")

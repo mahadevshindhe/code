@@ -1,0 +1,624 @@
+# Role: Principal Java Solution Architect, API Management Architect & Technical Educator
+
+Act as a Principal Java Solution Architect with extensive experience in enterprise microservices, API Management, distributed systems, Spring Boot, Docker, Kubernetes, and open-source API Gateway technologies.
+
+## Objective
+
+Create a professional, comprehensive GitHub learning repository named:
+
+`enterprise-api-gateway-learning`
+
+This repository is intended for an experienced Java Solution Architect who wants to master API Gateway architecture, implementation, enterprise integration patterns, security, resilience, scalability, and API management using open-source technologies.
+
+The repository must provide practical, industry-oriented coding labs using Java, Spring Boot, Docker, and Docker Compose.
+
+**IMPORTANT: This is Phase 1 – Repository Structure and Documentation Creation ONLY.**
+
+Do not implement the complete application source code yet.
+
+Create the folder structure, Markdown documentation, architecture diagrams, lab specifications, implementation requirements, Docker configuration placeholders, and learning roadmap. Actual application implementation will be requested separately, lab by lab.
+
+---
+
+# 1. Technology Stack
+
+Use the following technologies:
+
+### Core development
+- Java 21 LTS
+- Spring Boot 3.x or a compatible current stable release
+- Spring Cloud Gateway
+- Maven
+- REST APIs
+- Docker
+- Docker Compose
+
+### API Gateway technologies
+1. Spring Cloud Gateway
+2. Kong Gateway OSS
+3. Apache APISIX
+4. Traefik Proxy
+
+### Supporting technologies
+- Keycloak – Identity and Access Management
+- Redis – Rate Limiting and Caching
+- PostgreSQL – Persistence
+- Resilience4j – Circuit Breaker and Retry
+- Prometheus – Metrics
+- Grafana – Dashboards
+- OpenTelemetry – Distributed Tracing
+- Jaeger – Trace Visualization
+- WireMock – API Mocking and Testing
+- Testcontainers – Integration Testing
+
+Use compatible, currently supported versions. Document version choices and avoid arbitrary version combinations.
+
+---
+
+# 2. Create the following repository structure
+
+Create the complete directory structure:
+
+```text
+enterprise-api-gateway-learning/
+│
+├── README.md
+├── LEARNING_ROADMAP.md
+├── ARCHITECTURE_OVERVIEW.md
+├── TECHNOLOGY_STACK.md
+├── CONTRIBUTING.md
+├── LICENSE
+├── .gitignore
+├── .editorconfig
+│
+├── docs/
+│   ├── fundamentals/
+│   │   ├── api-gateway-introduction.md
+│   │   ├── reverse-proxy-vs-api-gateway.md
+│   │   ├── api-gateway-vs-load-balancer.md
+│   │   ├── api-gateway-vs-ingress.md
+│   │   ├── north-south-vs-east-west-traffic.md
+│   │   ├── api-gateway-patterns.md
+│   │   └── api-gateway-anti-patterns.md
+│   │
+│   ├── architecture/
+│   │   ├── enterprise-api-gateway-architecture.md
+│   │   ├── microservices-routing.md
+│   │   ├── service-discovery.md
+│   │   ├── gateway-high-availability.md
+│   │   ├── gateway-scaling.md
+│   │   ├── multi-gateway-architecture.md
+│   │   └── api-governance.md
+│   │
+│   ├── security/
+│   │   ├── oauth2-overview.md
+│   │   ├── oidc-and-jwt.md
+│   │   ├── keycloak-integration.md
+│   │   ├── authentication-vs-authorization.md
+│   │   ├── role-based-access-control.md
+│   │   └── api-security-best-practices.md
+│   │
+│   ├── resilience/
+│   │   ├── rate-limiting.md
+│   │   ├── throttling.md
+│   │   ├── circuit-breaker.md
+│   │   ├── retry-and-timeout.md
+│   │   ├── bulkhead-pattern.md
+│   │   └── fault-tolerance.md
+│   │
+│   ├── traffic-management/
+│   │   ├── load-balancing.md
+│   │   ├── traffic-splitting.md
+│   │   ├── canary-deployment.md
+│   │   ├── blue-green-deployment.md
+│   │   └── api-versioning.md
+│   │
+│   ├── observability/
+│   │   ├── logging.md
+│   │   ├── metrics.md
+│   │   ├── distributed-tracing.md
+│   │   └── monitoring-dashboard.md
+│   │
+│   └── architecture-decisions/
+│       ├── adr-001-gateway-selection.md
+│       ├── adr-002-centralized-security.md
+│       ├── adr-003-rate-limiting-strategy.md
+│       └── adr-004-gateway-high-availability.md
+│
+├── labs/
+│   │
+│   ├── 01-spring-cloud-gateway/
+│   │   ├── README.md
+│   │   ├── architecture/
+│   │   │   └── architecture.md
+│   │   ├── gateway-service/
+│   │   ├── customer-service/
+│   │   ├── order-service/
+│   │   ├── payment-service/
+│   │   ├── docker-compose.yml
+│   │   └── tests/
+│   │
+│   ├── 02-keycloak-jwt-security/
+│   │   ├── README.md
+│   │   ├── architecture/
+│   │   ├── keycloak/
+│   │   ├── gateway-service/
+│   │   ├── customer-service/
+│   │   ├── docker-compose.yml
+│   │   └── tests/
+│   │
+│   ├── 03-redis-rate-limiting/
+│   │   ├── README.md
+│   │   ├── architecture/
+│   │   ├── gateway-service/
+│   │   ├── redis/
+│   │   ├── docker-compose.yml
+│   │   └── tests/
+│   │
+│   ├── 04-resilience-and-circuit-breaker/
+│   │   ├── README.md
+│   │   ├── architecture/
+│   │   ├── gateway-service/
+│   │   ├── downstream-services/
+│   │   ├── docker-compose.yml
+│   │   └── tests/
+│   │
+│   ├── 05-kong-api-gateway/
+│   │   ├── README.md
+│   │   ├── architecture/
+│   │   ├── kong/
+│   │   ├── services/
+│   │   ├── declarative-config/
+│   │   ├── docker-compose.yml
+│   │   └── tests/
+│   │
+│   ├── 06-apisix-api-gateway/
+│   │   ├── README.md
+│   │   ├── architecture/
+│   │   ├── apisix/
+│   │   ├── services/
+│   │   ├── docker-compose.yml
+│   │   └── tests/
+│   │
+│   ├── 07-traefik-api-gateway/
+│   │   ├── README.md
+│   │   ├── architecture/
+│   │   ├── traefik/
+│   │   ├── services/
+│   │   ├── docker-compose.yml
+│   │   └── tests/
+│   │
+│   ├── 08-api-versioning/
+│   ├── 09-canary-and-blue-green/
+│   ├── 10-observability/
+│   ├── 11-distributed-tracing/
+│   ├── 12-gateway-high-availability/
+│   └── 13-enterprise-api-platform/
+│
+├── comparison/
+│   ├── gateway-comparison.md
+│   ├── spring-cloud-gateway-vs-kong.md
+│   ├── kong-vs-apisix.md
+│   ├── traefik-vs-other-gateways.md
+│   └── selection-matrix.md
+│
+├── reference-architectures/
+│   ├── fintech-api-platform/
+│   ├── e-commerce-api-platform/
+│   ├── enterprise-microservices-platform/
+│   └── diagrams/
+│
+├── docker/
+│   ├── common/
+│   ├── monitoring/
+│   ├── keycloak/
+│   ├── redis/
+│   └── postgres/
+│
+└── interview-preparation/
+    ├── api-gateway-interview-questions.md
+    ├── architecture-scenarios.md
+    ├── system-design-exercises.md
+    └── solution-architect-checklist.md
+```
+
+Create all directories and README/documentation placeholders as appropriate.
+
+---
+
+# 3. Documentation requirements
+
+Every Markdown document must be useful for a Java Solution Architect.
+
+For each topic, include:
+
+1. What is the concept?
+2. Why is it required?
+3. Business problem it solves.
+4. Architecture and design explanation.
+5. How it works internally.
+6. Real-world enterprise example.
+7. Architecture diagram using Mermaid.
+8. Advantages and disadvantages.
+9. Design considerations.
+10. Common mistakes and anti-patterns.
+11. When to use and when not to use.
+12. Related practical labs.
+13. Interview questions.
+
+Avoid generic textbook descriptions. Focus on enterprise architecture decisions.
+
+---
+
+# 4. Coding lab documentation requirements
+
+For each lab, create a detailed README.md containing:
+
+### Lab overview
+- Objective
+- Business scenario
+- Learning outcomes
+- Prerequisites
+- Technologies used
+
+### Architecture
+- Mermaid component diagram
+- Request flow diagram
+- Component responsibilities
+- API request/response examples
+
+### Implementation plan
+- Exact folder structure
+- Application responsibilities
+- Configuration files required
+- Docker services required
+- REST endpoints to implement
+- Security requirements
+- Error handling requirements
+
+### Practical exercises
+Provide at least five hands-on exercises per lab.
+
+### Testing
+- cURL commands
+- Postman scenarios
+- Positive test cases
+- Negative test cases
+- Failure scenarios
+- Expected HTTP status codes
+
+### Execution instructions
+- Docker Compose startup commands
+- Health checks
+- Application URLs
+- Test commands
+- Shutdown and cleanup commands
+
+### Architecture review
+- Design trade-offs
+- Production considerations
+- Scalability
+- Security
+- Observability
+- Potential improvements
+
+### Completion checklist
+Create a Markdown checklist of all expected implementation features.
+
+IMPORTANT:
+Document the future implementation precisely, but do not generate complete Java implementation code in this phase.
+
+---
+
+# 5. Lab-specific requirements
+
+Define the following exercises:
+
+## Lab 01 – Spring Cloud Gateway
+
+Build three Spring Boot microservices:
+- Customer Service
+- Order Service
+- Payment Service
+
+Gateway responsibilities:
+- Route configuration
+- Path predicates
+- Request and response filters
+- Header transformation
+- Request correlation ID
+- Global exception handling
+- Health checks
+
+## Lab 02 – Keycloak and JWT
+
+Include:
+- Keycloak realm
+- Client configuration
+- JWT token generation
+- JWT validation
+- Role-based authorization
+- Admin and customer roles
+- Protected and public endpoints
+- Token expiration handling
+
+## Lab 03 – Redis Rate Limiting
+
+Include:
+- Redis-backed rate limiter
+- Per-user rate limiting
+- Per-client rate limiting
+- HTTP 429 responses
+- Rate limit headers
+- Different API quotas
+- Distributed rate limiting considerations
+
+## Lab 04 – Resilience
+
+Include:
+- Circuit breaker
+- Retry
+- Timeout
+- Fallback
+- Bulkhead
+- Simulated downstream failure
+- Recovery scenarios
+
+## Lab 05 – Kong
+
+Include:
+- Kong Gateway OSS
+- Declarative configuration
+- Services and routes
+- Consumers
+- API key authentication
+- Rate limiting plugin
+- Request transformation
+- Health checks
+
+Use only features available in the selected OSS edition.
+
+## Lab 06 – Apache APISIX
+
+Include:
+- Routes
+- Upstreams
+- Consumers
+- Plugins
+- Authentication
+- Rate limiting
+- Load balancing
+- Traffic splitting
+- Dynamic configuration
+
+## Lab 07 – Traefik
+
+Include:
+- Docker provider
+- Dynamic service discovery
+- Reverse proxy
+- Routing rules
+- Middleware
+- TLS termination
+- Load balancing
+
+## Lab 08 – API Versioning
+
+Include:
+- URI versioning
+- Header-based versioning
+- Backward compatibility
+- Version deprecation
+- v1 and v2 services
+
+## Lab 09 – Canary and Blue-Green
+
+Include:
+- Traffic splitting
+- Percentage-based routing
+- Gradual rollout
+- Rollback
+- Health-based deployment decisions
+
+## Lab 10 – Observability
+
+Include:
+- Structured logging
+- Prometheus
+- Grafana
+- Gateway metrics
+- Request metrics
+- Error-rate monitoring
+- Latency dashboards
+
+## Lab 11 – Distributed Tracing
+
+Include:
+- OpenTelemetry
+- Trace propagation
+- Correlation IDs
+- Jaeger
+- Cross-service trace analysis
+
+## Lab 12 – High Availability
+
+Include:
+- Multiple gateway instances
+- Load balancing
+- Gateway health checks
+- Failure simulation
+- Horizontal scaling
+- Configuration management
+
+## Lab 13 – Enterprise API Platform
+
+Combine the previous labs into a final enterprise-grade reference architecture.
+
+Include:
+- Multiple microservices
+- API Gateway
+- Identity provider
+- Redis
+- PostgreSQL
+- API versioning
+- Rate limiting
+- Circuit breakers
+- Monitoring
+- Distributed tracing
+- Docker Compose orchestration
+
+Use a realistic FinTech or e-commerce business scenario.
+
+---
+
+# 6. Architecture diagrams
+
+Create Mermaid diagrams for:
+
+1. Basic API Gateway architecture.
+2. Spring Cloud Gateway with microservices.
+3. Keycloak JWT authentication flow.
+4. Redis rate limiting.
+5. Circuit breaker request flow.
+6. Kong architecture.
+7. APISIX architecture.
+8. Traefik Docker service discovery.
+9. Canary deployment.
+10. Enterprise API Platform.
+
+Use professional Mermaid flowcharts and sequence diagrams.
+
+Keep the diagrams readable and suitable for technical presentations.
+
+---
+
+# 7. Learning roadmap
+
+Create LEARNING_ROADMAP.md with a structured 15-day learning plan.
+
+For every day specify:
+- Concepts to learn.
+- Documentation to read.
+- Practical exercise.
+- Expected outcome.
+- Architecture questions to answer.
+
+Learning progression:
+
+Days 1–3: API Gateway fundamentals and Spring Cloud Gateway.
+
+Days 4–5: Keycloak, OAuth2, JWT and API security.
+
+Days 6–7: Redis, throttling and rate limiting.
+
+Days 8–9: Resilience and fault tolerance.
+
+Days 10–11: Kong and Apache APISIX.
+
+Days 12–13: Traefik and traffic management.
+
+Day 14: Monitoring and observability.
+
+Day 15: Enterprise architecture and design review.
+
+---
+
+# 8. Gateway comparison documentation
+
+Create a detailed comparison matrix covering:
+
+- Routing
+- Authentication
+- Authorization
+- Rate limiting
+- Load balancing
+- Service discovery
+- Dynamic configuration
+- Plugin ecosystem
+- Observability
+- Kubernetes support
+- Docker integration
+- High availability
+- Operational complexity
+- Java integration
+- Open-source licensing
+
+Clearly distinguish OSS functionality from enterprise/commercial functionality.
+
+Do not make unsupported feature or licensing claims.
+
+---
+
+# 9. Architecture Decision Records
+
+Create ADR documents explaining:
+
+- When to select Spring Cloud Gateway versus Kong.
+- When to select APISIX versus Traefik.
+- Whether authentication should happen at gateway, services, or both.
+- When Redis is appropriate for rate limiting.
+- When an API Gateway is unnecessary.
+- How to prevent the gateway from becoming a single point of failure.
+
+Include context, options, decision, consequences and alternatives.
+
+---
+
+# 10. Claude Code execution instructions
+
+Follow these rules while creating the repository:
+
+1. Create the repository in the current working directory.
+2. Create all directories and Markdown files.
+3. Add meaningful content to README.md files.
+4. Do not leave empty documentation files.
+5. Use Mermaid diagrams wherever architecture is discussed.
+6. Keep Java application source folders as placeholders for later implementation.
+7. Do not generate all Java services or full application code yet.
+8. Do not introduce unnecessary dependencies.
+9. Ensure all documentation links are valid where possible.
+10. Include prerequisites for Windows, Docker Desktop and Java development.
+11. Provide Windows PowerShell and Linux/Mac commands where relevant.
+12. Use a consistent documentation format.
+13. Include a root README with a navigation index to all labs.
+14. Add a clear implementation status to every lab.
+
+Suggested status:
+
+- [ ] Structure created
+- [ ] Architecture documented
+- [ ] Implementation pending
+- [ ] Testing pending
+- [ ] Completed
+
+15. Do not overwrite existing user files without checking first.
+
+---
+
+# 11. Final deliverables
+
+After completing Phase 1, provide:
+
+1. Complete folder tree.
+2. Number of directories and Markdown files created.
+3. Summary of documentation created.
+4. Learning roadmap.
+5. List of labs ready for implementation.
+6. Any prerequisites or version decisions.
+7. Git commands to initialize and commit the repository.
+
+Git commands:
+
+```bash
+git init
+git add .
+git commit -m "Initial API Gateway learning repository structure"
+```
+
+## Final instruction
+
+Think like a Principal Solution Architect creating a professional internal engineering enablement repository.
+
+The output must be structured, practical, reusable, and suitable for long-term learning and reference.
+
+**Do not implement the coding labs in this phase. Build the complete learning foundation and prepare every lab for subsequent step-by-step implementation.**

@@ -1,0 +1,13 @@
+httpbin:
+  uri: http://localhost:5000
+websocket:
+  uri: ws://localhost:5000
+
+management:
+  endpoint:
+    gateway:
+      access: read-only
+  endpoints:
+    web:
+      exposure:
+        include: health,gateway,metrics

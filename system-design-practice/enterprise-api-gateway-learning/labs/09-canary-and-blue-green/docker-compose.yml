@@ -1,0 +1,35 @@
+# Lab 09 - lab use only. Default credentials must not be used elsewhere.
+# Infrastructure starts by default; services built in Phase 2 use the profile "app".
+name: gateway-lab-09
+
+services:
+  pricing-stable:
+    image: wiremock/wiremock:3.13.3
+    volumes:
+      - ./services/stable:/home/wiremock
+    networks: [backend]
+
+  pricing-canary:
+    image: wiremock/wiremock:3.13.3
+    volumes:
+      - ./services/canary:/home/wiremock
+    networks: [backend]
+
+  prometheus:
+    image: prom/prometheus:v3.17.0
+    volumes:
+      - ../../docker/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ../../docker/monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro
+    ports:
+      - "127.0.0.1:9090:9090"
+    networks: [backend]
+
+  gateway-service:
+    build: ./gateway-service
+    profiles: ["app"]
+    ports:
+      - "127.0.0.1:8080:8080"
+    networks: [backend]
+
+networks:
+  backend:

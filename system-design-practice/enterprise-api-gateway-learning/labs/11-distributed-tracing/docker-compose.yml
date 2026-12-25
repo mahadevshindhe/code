@@ -1,0 +1,44 @@
+# Lab 11 - lab use only. Default credentials must not be used elsewhere.
+# Infrastructure starts by default; services built in Phase 2 use the profile "app".
+name: gateway-lab-11
+
+services:
+  jaeger:
+    image: jaegertracing/jaeger:2.23.0
+    ports:
+      - "127.0.0.1:16686:16686"
+    networks: [backend]
+
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.167.0
+    command: ["--config=/etc/otelcol/config.yaml"]
+    volumes:
+      - ../../docker/monitoring/otel-collector.yaml:/etc/otelcol/config.yaml:ro
+    depends_on: [jaeger]
+    networks: [backend]
+
+  inventory:
+    image: wiremock/wiremock:3.13.3
+    volumes:
+      - ./services:/home/wiremock
+    networks: [backend]
+
+  gateway-service:
+    build: ./gateway-service
+    profiles: ["app"]
+    ports:
+      - "127.0.0.1:8080:8080"
+    networks: [backend]
+
+  order-service:
+    build: ./order-service
+    profiles: ["app"]
+    networks: [backend]
+
+  payment-service:
+    build: ./payment-service
+    profiles: ["app"]
+    networks: [backend]
+
+networks:
+  backend:

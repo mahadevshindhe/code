@@ -1,0 +1,29 @@
+# Lab 01 - lab use only. Default credentials must not be used elsewhere.
+# Infrastructure starts by default; services built in Phase 2 use the profile "app".
+name: gateway-lab-01
+
+services:
+  gateway-service:
+    build: ./gateway-service
+    profiles: ["app"]
+    ports:
+      - "127.0.0.1:8080:8080"
+    networks: [backend]
+
+  customer-service:
+    build: ./customer-service
+    profiles: ["app"]
+    networks: [backend]
+
+  order-service:
+    build: ./order-service
+    profiles: ["app"]
+    networks: [backend]
+
+  payment-service:
+    build: ./payment-service
+    profiles: ["app"]
+    networks: [backend]
+
+networks:
+  backend:

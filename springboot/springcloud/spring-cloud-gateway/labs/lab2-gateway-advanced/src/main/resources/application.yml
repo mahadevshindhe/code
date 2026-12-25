@@ -1,0 +1,45 @@
+httpbin:
+  uri: lb://httpbin
+websocket:
+  uri: ws://localhost:5000
+
+spring:
+  cloud:
+    # Static service registry behind lb://httpbin; swap for Eureka, Consul, Kubernetes...
+    discovery:
+      client:
+        simple:
+          instances:
+            httpbin:
+              - uri: http://localhost:5000
+    gateway:
+      server:
+        webflux:
+          # Applied to the routes in this file, not to the Java DSL routes
+          default-filters:
+            - PrefixPath=/httpbin
+            - AddResponseHeader=X-Response-Default-Foo, Default-Bar
+          routes:
+            - id: websocket_test
+              uri: ${websocket.uri}
+              order: 9000
+              predicates:
+                - Path=/echo
+            # Catch-all: highest order, so it is tried last
+            - id: default_path_to_httpbin
+              uri: ${httpbin.uri}
+              order: 10000
+              predicates:
+                - Path=/**
+
+management:
+  # Keep actuator off the public port
+  server:
+    port: 8081
+  endpoint:
+    gateway:
+      access: read-only
+  endpoints:
+    web:
+      exposure:
+        include: health,gateway,metrics

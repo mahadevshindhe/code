@@ -1,0 +1,15 @@
+# Static configuration for Lab 07.
+entryPoints:
+  web:
+    address: ":80"
+  websecure:
+    address: ":443"
+providers:
+  docker:
+    exposedByDefault: false
+  file:
+    directory: /etc/traefik/dynamic
+api:
+  # Lab only: dashboard without authentication, published on 127.0.0.1.
+  insecure: true
+accessLog: {}
