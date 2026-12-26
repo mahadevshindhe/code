@@ -1,0 +1,6 @@
+# Read from the directory you run `streamlit run` in. Lab 07 adds its own theme next to its app.
+[browser]
+gatherUsageStats = false
+
+[server]
+maxUploadSize = 20   # MB

@@ -1,0 +1,25 @@
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://127.0.0.1:5432/shortener}
+    username: ${DB_USER:shortener}
+    password: ${DB_PASSWORD:shortener}
+  data:
+    redis:
+      host: ${REDIS_HOST:127.0.0.1}
+      port: ${REDIS_PORT:6379}
+      # Redis is optional for redirects, so give up on it quickly. (127.0.0.1, not localhost: on Windows a
+      # failed IPv6 attempt can use up the whole connect timeout.)
+      connect-timeout: 200ms
+      timeout: 200ms
+  sql:
+    init:
+      mode: always
+  mvc:
+    problemdetails:
+      enabled: true
+
+app:
+  base-url: ${BASE_URL:http://localhost:8080}
+  # Set your own in any shared environment: whoever knows it can predict every generated code.
+  code-secret: ${CODE_SECRET:dev-only-secret}
+  click-flush-ms: 5000

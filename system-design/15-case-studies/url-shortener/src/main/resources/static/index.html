@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>URL Shortener</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { color-scheme: light dark; --accent: light-dark(#0b6b57, #5fd0b5); --on-accent: light-dark(#fff, #06251e);
+          --line: light-dark(#8a8f8d, #747b78); --error: light-dark(#a3201a, #ff9d94); }
+  body { font: 1rem/1.5 system-ui, sans-serif; max-width: 38rem; margin: 0 auto; padding: 2rem 1rem;
+         background: light-dark(#f7f8f7, #161a19); color: light-dark(#1b201e, #e6eae8); }
+  h1 { margin: 0 0 1.5rem; }
+  h2 { margin: 2.5rem 0 .75rem; font-size: 1.25rem; }
+  form { display: grid; gap: 1rem; }
+  .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 1rem; }
+  label { display: grid; gap: .25rem; font-weight: 600; }
+  input, select, button { font: inherit; padding: .6rem .75rem; border: 1px solid var(--line); border-radius: 6px; min-width: 0; }
+  button { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 600; cursor: pointer; justify-self: start; }
+  button:disabled { opacity: .6; cursor: wait; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  a { color: var(--accent); }
+  output { display: block; margin-top: 1rem; overflow-wrap: anywhere; }
+  .short { font-size: 1.25rem; font-weight: 600; margin-right: .75rem; }
+  .error { color: var(--error); }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: .25rem 1rem; margin: 0; }
+  dt { font-weight: 600; }
+  dd { margin: 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>URL Shortener</h1>
+
+  <form id="create">
+    <label>Long URL
+      <input name="url" type="url" required maxlength="2048" placeholder="https://example.com/a/long/path">
+    </label>
+    <div class="row">
+      <label>Custom alias (optional)
+        <input name="alias" pattern="[A-Za-z0-9_\-]{4,32}" title="4 to 32 letters, digits, - or _" autocomplete="off" autocapitalize="none">
+      </label>
+      <label>Expires
+        <select name="days">
+          <option value="">Never</option>
+          <option value="1">In 1 day</option>
+          <option value="7">In 7 days</option>
+          <option value="30">In 30 days</option>
+        </select>
+      </label>
+    </div>
+    <button>Shorten</button>
+  </form>
+  <output id="created"></output>
+
+  <h2>Click count</h2>
+  <form id="lookup">
+    <label>Short link or code
+      <input name="code" required autocomplete="off" autocapitalize="none">
+    </label>
+    <button>Look up</button>
+  </form>
+  <output id="stats"></output>
+</main>
+
+<script>
+  async function api(path, options) {
+    const response = await fetch(path, options);
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(body.detail || `Request failed (${response.status})`);
+    return body;
+  }
+
+  // User data is only ever added as text, never as HTML.
+  function element(tag, props) {
+    return Object.assign(document.createElement(tag), props);
+  }
+
+  function onSubmit(formId, outputId, action) {
+    const form = document.getElementById(formId);
+    const output = document.getElementById(outputId);
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      const button = form.querySelector('button');
+      button.disabled = true;
+      try {
+        output.replaceChildren(...await action(new FormData(form)));
+      } catch (error) {
+        output.replaceChildren(element('span', { className: 'error', textContent: error.message }));
+      } finally {
+        button.disabled = false;
+      }
+    });
+  }
+
+  onSubmit('create', 'created', async data => {
+    const link = await api('/api/links', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        url: new URL(data.get('url')).href, // encodes spaces and international domain names
+        alias: data.get('alias') || null,
+        expiresInDays: data.get('days') ? Number(data.get('days')) : null,
+      }),
+    });
+    document.querySelector('#lookup input').value = link.code;
+    const copy = element('button', { type: 'button', textContent: 'Copy' });
+    copy.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(link.shortUrl);
+        copy.textContent = 'Copied';
+      } catch {
+        copy.textContent = 'Copy failed, select the link instead';
+      }
+    });
+    return [element('a', { className: 'short', href: link.shortUrl, target: '_blank', rel: 'noopener', textContent: link.shortUrl }), copy];
+  });
+
+  onSubmit('lookup', 'stats', async data => {
+    const code = data.get('code').trim().split('/').pop();
+    const link = await api('/api/links/' + encodeURIComponent(code));
+    const date = value => new Date(value).toLocaleString();
+    const list = element('dl');
+    for (const [name, value] of [
+      ['Clicks', link.clicks + ' (updated every few seconds)'],
+      ['Goes to', link.longUrl],
+      ['Created', date(link.createdAt)],
+      ['Expires', link.expiresAt ? date(link.expiresAt) : 'Never'],
+    ]) {
+      list.append(element('dt', { textContent: name }), element('dd', { textContent: value }));
+    }
+    return [list];
+  });
+</script>
+</body>
+</html>

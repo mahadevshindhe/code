@@ -138,7 +138,7 @@ A hands-on learning path from system design fundamentals to designing whole syst
 
 ### Module 15 – Case Studies → [`15-case-studies`](15-case-studies)
 Work through each case study with the framework in Module 16: requirements → estimation → API → data model → high-level design → deep dives → bottlenecks.
-- [ ] [URL Shortener](15-case-studies/url-shortener)
+- [x] [URL Shortener](15-case-studies/url-shortener): code generation, caching, click counting
 - [ ] [Rate Limiter](15-case-studies/rate-limiter)
 - [ ] [Notification System](15-case-studies/notification-system)
 - [ ] [Chat System](15-case-studies/chat-system)
