@@ -1,0 +1,27 @@
+meta {
+  name: Create project without title
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{api}}/projects
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "description": "No title"
+  }
+}
+
+tests {
+  test("status is 422", () => {
+    expect(res.status).to.equal(422);
+  });
+
+  test("body is as expected", () => {
+    expect(res.body.error_code).to.equal("VALIDATION_ERROR");
+  });
+}

@@ -1,0 +1,7 @@
+fastapi[standard,mcp]
+sqlmodel
+pydantic-settings
+pyjwt
+pwdlib[argon2]
+httpx
+pytest

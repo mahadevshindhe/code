@@ -1,0 +1,30 @@
+meta {
+  name: Create project
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{api}}/projects
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "title": "Website relaunch",
+    "description": "Everything for the Q1 launch"
+  }
+}
+
+script:post-response {
+  if (res.status < 300) {
+    bru.setVar("projectId", res.body.id);
+  }
+}
+
+tests {
+  test("status is 201", () => {
+    expect(res.status).to.equal(201);
+  });
+}

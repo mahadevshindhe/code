@@ -1,0 +1,27 @@
+meta {
+  name: Update profile
+  type: http
+  seq: 9
+}
+
+patch {
+  url: {{api}}/auth/me
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "name": "Asha R."
+  }
+}
+
+tests {
+  test("status is 200", () => {
+    expect(res.status).to.equal(200);
+  });
+
+  test("body is as expected", () => {
+    expect(res.body.name).to.equal("Asha R.");
+  });
+}

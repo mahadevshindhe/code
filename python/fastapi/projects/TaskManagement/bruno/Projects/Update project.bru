@@ -1,0 +1,27 @@
+meta {
+  name: Update project
+  type: http
+  seq: 6
+}
+
+patch {
+  url: {{api}}/projects/{{projectId}}
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "title": "Website relaunch 2.0"
+  }
+}
+
+tests {
+  test("status is 200", () => {
+    expect(res.status).to.equal(200);
+  });
+
+  test("body is as expected", () => {
+    expect(res.body.title).to.equal("Website relaunch 2.0");
+  });
+}

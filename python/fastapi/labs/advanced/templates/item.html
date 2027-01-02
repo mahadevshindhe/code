@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8">
+  <title>{{ name }}</title>
+  <h1>{{ name }}</h1>
+  <ul>
+    {% for tag in tags %}<li>{{ tag }}</li>{% else %}<li>No tags</li>{% endfor %}
+  </ul>
+  <a href="{{ url_for('show_item', name='lamp') }}">Lamp</a>
+</html>

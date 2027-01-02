@@ -1,0 +1,27 @@
+meta {
+  name: Activate user
+  type: http
+  seq: 7
+}
+
+patch {
+  url: {{api}}/admin/users/{{userId}}/status
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+body:json {
+  {
+    "is_active": true
+  }
+}
+
+tests {
+  test("status is 200", () => {
+    expect(res.status).to.equal(200);
+  });
+}

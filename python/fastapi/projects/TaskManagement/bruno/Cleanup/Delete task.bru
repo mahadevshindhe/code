@@ -1,0 +1,17 @@
+meta {
+  name: Delete task
+  type: http
+  seq: 1
+}
+
+delete {
+  url: {{api}}/tasks/{{taskId}}
+  body: none
+  auth: inherit
+}
+
+tests {
+  test("status is 204", () => {
+    expect(res.status).to.equal(204);
+  });
+}

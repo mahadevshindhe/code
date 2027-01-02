@@ -1,0 +1,17 @@
+meta {
+  name: Delete attachment
+  type: http
+  seq: 5
+}
+
+delete {
+  url: {{api}}/tasks/{{taskId}}/attachments/{{attachmentId}}
+  body: none
+  auth: inherit
+}
+
+tests {
+  test("status is 204", () => {
+    expect(res.status).to.equal(204);
+  });
+}

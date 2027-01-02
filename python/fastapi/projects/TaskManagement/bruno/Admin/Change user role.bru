@@ -1,0 +1,27 @@
+meta {
+  name: Change user role
+  type: http
+  seq: 8
+}
+
+patch {
+  url: {{api}}/admin/users/{{userId}}/role
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+body:json {
+  {
+    "role": "user"
+  }
+}
+
+tests {
+  test("status is 200", () => {
+    expect(res.status).to.equal(200);
+  });
+}

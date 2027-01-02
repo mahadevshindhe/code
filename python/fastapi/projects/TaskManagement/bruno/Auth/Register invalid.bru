@@ -1,0 +1,29 @@
+meta {
+  name: Register invalid
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{api}}/auth/register
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "name": "",
+    "email": "not-an-email",
+    "password": "short"
+  }
+}
+
+tests {
+  test("status is 422", () => {
+    expect(res.status).to.equal(422);
+  });
+
+  test("body is as expected", () => {
+    expect(res.body.errors).to.have.length(3);
+  });
+}

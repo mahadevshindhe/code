@@ -1,0 +1,21 @@
+meta {
+  name: Get unknown project
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{api}}/projects/00000000-0000-0000-0000-000000000000
+  body: none
+  auth: inherit
+}
+
+tests {
+  test("status is 404", () => {
+    expect(res.status).to.equal(404);
+  });
+
+  test("body is as expected", () => {
+    expect(res.body.error_code).to.equal("PROJECT_NOT_FOUND");
+  });
+}

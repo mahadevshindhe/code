@@ -1,0 +1,21 @@
+meta {
+  name: Deactivated user is locked out
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{api}}/auth/me
+  body: none
+  auth: inherit
+}
+
+tests {
+  test("status is 403", () => {
+    expect(res.status).to.equal(403);
+  });
+
+  test("body is as expected", () => {
+    expect(res.body.error_code).to.equal("ACCOUNT_DEACTIVATED");
+  });
+}

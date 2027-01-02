@@ -1,0 +1,28 @@
+meta {
+  name: Update task
+  type: http
+  seq: 6
+}
+
+patch {
+  url: {{api}}/tasks/{{taskId}}
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "status": "done",
+    "priority": "critical"
+  }
+}
+
+tests {
+  test("status is 200", () => {
+    expect(res.status).to.equal(200);
+  });
+
+  test("body is as expected", () => {
+    expect(res.body.status).to.equal("done");
+  });
+}

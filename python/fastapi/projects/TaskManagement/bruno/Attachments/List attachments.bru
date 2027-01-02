@@ -1,0 +1,21 @@
+meta {
+  name: List attachments
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{api}}/tasks/{{taskId}}/attachments
+  body: none
+  auth: inherit
+}
+
+tests {
+  test("status is 200", () => {
+    expect(res.status).to.equal(200);
+  });
+
+  test("body is as expected", () => {
+    expect(res.body.total).to.equal(1);
+  });
+}
