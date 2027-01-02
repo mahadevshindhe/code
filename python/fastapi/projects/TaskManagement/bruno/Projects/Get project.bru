@@ -1,0 +1,17 @@
+meta {
+  name: Get project
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{api}}/projects/{{projectId}}
+  body: none
+  auth: inherit
+}
+
+tests {
+  test("status is 200", () => {
+    expect(res.status).to.equal(200);
+  });
+}

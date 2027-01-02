@@ -1,0 +1,29 @@
+meta {
+  name: Register duplicate email
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{api}}/auth/register
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "name": "Asha Rao",
+    "email": "{{userEmail}}",
+    "password": "{{password}}"
+  }
+}
+
+tests {
+  test("status is 409", () => {
+    expect(res.status).to.equal(409);
+  });
+
+  test("body is as expected", () => {
+    expect(res.body.error_code).to.equal("EMAIL_ALREADY_EXISTS");
+  });
+}

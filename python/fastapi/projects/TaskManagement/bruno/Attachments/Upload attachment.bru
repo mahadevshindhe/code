@@ -1,0 +1,31 @@
+meta {
+  name: Upload attachment
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{api}}/tasks/{{taskId}}/attachments
+  body: multipartForm
+  auth: inherit
+}
+
+body:multipart-form {
+  file: @file(files/sample.txt)
+}
+
+script:post-response {
+  if (res.status < 300) {
+    bru.setVar("attachmentId", res.body.id);
+  }
+}
+
+tests {
+  test("status is 201", () => {
+    expect(res.status).to.equal(201);
+  });
+
+  test("body is as expected", () => {
+    expect(res.body.file_name).to.equal("sample.txt");
+  });
+}

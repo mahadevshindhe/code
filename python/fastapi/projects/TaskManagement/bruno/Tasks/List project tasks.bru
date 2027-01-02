@@ -1,0 +1,31 @@
+meta {
+  name: List project tasks
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{api}}/projects/{{projectId}}/tasks?status=todo&priority=high&search=landing&sort_by=due_date&order=asc&limit=10&skip=0
+  body: none
+  auth: inherit
+}
+
+params:query {
+  status: todo
+  priority: high
+  search: landing
+  sort_by: due_date
+  order: asc
+  limit: 10
+  skip: 0
+}
+
+tests {
+  test("status is 200", () => {
+    expect(res.status).to.equal(200);
+  });
+
+  test("body is as expected", () => {
+    expect(res.body.items[0].id).to.equal(bru.getVar("taskId"));
+  });
+}

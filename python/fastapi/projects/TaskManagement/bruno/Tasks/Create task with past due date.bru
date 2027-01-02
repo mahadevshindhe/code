@@ -1,0 +1,28 @@
+meta {
+  name: Create task with past due date
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{api}}/projects/{{projectId}}/tasks
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "title": "Too late",
+    "due_date": "2020-01-01T00:00:00Z"
+  }
+}
+
+tests {
+  test("status is 400", () => {
+    expect(res.status).to.equal(400);
+  });
+
+  test("body is as expected", () => {
+    expect(res.body.error_code).to.equal("DUE_DATE_IN_PAST");
+  });
+}

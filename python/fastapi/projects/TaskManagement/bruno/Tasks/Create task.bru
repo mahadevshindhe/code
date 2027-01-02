@@ -1,0 +1,37 @@
+meta {
+  name: Create task
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{api}}/projects/{{projectId}}/tasks
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "title": "Design landing page",
+    "description": "Desktop and mobile",
+    "priority": "high",
+    "due_date": "2099-01-31T17:00:00Z",
+    "assignee_id": "{{userId}}"
+  }
+}
+
+script:post-response {
+  if (res.status < 300) {
+    bru.setVar("taskId", res.body.id);
+  }
+}
+
+tests {
+  test("status is 201", () => {
+    expect(res.status).to.equal(201);
+  });
+
+  test("body is as expected", () => {
+    expect(res.body.status).to.equal("todo");
+  });
+}

@@ -1,0 +1,40 @@
+meta {
+  name: Register
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{api}}/auth/register
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "name": "Asha Rao",
+    "email": "{{userEmail}}",
+    "password": "{{password}}"
+  }
+}
+
+script:pre-request {
+  bru.setVar("userEmail", `asha.${Date.now()}@example.com`);
+}
+
+script:post-response {
+  if (res.status < 300) {
+    bru.setVar("userId", res.body.id);
+  }
+}
+
+tests {
+  test("status is 201", () => {
+    expect(res.status).to.equal(201);
+  });
+
+  test("body is as expected", () => {
+    expect(res.body.role).to.equal("user");
+    expect(res.body).to.not.have.property("hashed_password");
+  });
+}

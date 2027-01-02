@@ -1,0 +1,50 @@
+services:
+  api:
+    build: .
+    command: sh -c "alembic upgrade head && exec fastapi run app/main.py --port 8000"
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://taskapp:taskapp@db:5432/taskapp
+      SMTP_HOST: mailpit
+      UPLOAD_DIR: /srv/uploads
+    ports:
+      - "8000:8000"
+    volumes:
+      - uploads:/srv/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  # Development credentials: change them, and drop the published port, before any real deployment.
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: taskapp
+      POSTGRES_PASSWORD: taskapp
+      POSTGRES_DB: taskapp
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U taskapp"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+
+  # Catches outgoing email; read it at http://localhost:8025
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+
+volumes:
+  db_data:
+  uploads:

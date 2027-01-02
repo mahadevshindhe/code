@@ -1,0 +1,6 @@
+*
+!requirements.txt
+!tutorial
+!advanced
+**/__pycache__
+*.db

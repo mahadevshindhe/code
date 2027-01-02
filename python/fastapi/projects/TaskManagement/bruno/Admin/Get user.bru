@@ -1,0 +1,21 @@
+meta {
+  name: Get user
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{api}}/admin/users/{{userId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+tests {
+  test("status is 200", () => {
+    expect(res.status).to.equal(200);
+  });
+}

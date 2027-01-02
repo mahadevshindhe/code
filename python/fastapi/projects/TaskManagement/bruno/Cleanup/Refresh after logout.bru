@@ -1,0 +1,27 @@
+meta {
+  name: Refresh after logout
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{api}}/auth/refresh
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "refresh_token": "{{refreshToken}}"
+  }
+}
+
+tests {
+  test("status is 401", () => {
+    expect(res.status).to.equal(401);
+  });
+
+  test("body is as expected", () => {
+    expect(res.body.error_code).to.equal("TOKEN_REVOKED");
+  });
+}

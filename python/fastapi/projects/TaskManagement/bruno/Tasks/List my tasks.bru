@@ -1,0 +1,21 @@
+meta {
+  name: List my tasks
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{api}}/tasks/my
+  body: none
+  auth: inherit
+}
+
+tests {
+  test("status is 200", () => {
+    expect(res.status).to.equal(200);
+  });
+
+  test("body is as expected", () => {
+    expect(res.body.total).to.equal(1);
+  });
+}

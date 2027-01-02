@@ -1,0 +1,31 @@
+meta {
+  name: Deactivate user
+  type: http
+  seq: 5
+}
+
+patch {
+  url: {{api}}/admin/users/{{userId}}/status
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{adminToken}}
+}
+
+body:json {
+  {
+    "is_active": false
+  }
+}
+
+tests {
+  test("status is 200", () => {
+    expect(res.status).to.equal(200);
+  });
+
+  test("body is as expected", () => {
+    expect(res.body.is_active).to.equal(false);
+  });
+}
